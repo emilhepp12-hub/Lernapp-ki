@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lernbox</title><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Lernbox"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADUUlEQVR4nO3d0W3WMBSG4RaxD92EbkJHYRRGYSQuzk1AfKW0SXxsP88Av6xfbxzbipLHL9++PsDffBo9APoSB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBLHb35+/zF6CI08er11+SOLp5fnMePoRByvzRabJ7J1HG+8iWybyKZxvGNtsWEi28XxwSXnVolsFMeJO5FNEtkijos2qMsnsngcN5xbLJzIsnHcfJy1ZCILxjHwlHOxRJaKo8nh9zKJLBJHkyyOFkhk+jgaZnE0dSITx9E8i6NJE5kyjomyOJoukcnimDSLo4kSmSaOBbI4miKRCeJYLIuj5om0jmPhLI7aJtI0jk2yOGqYSLs4NsziqFUijeLYPIujJom0iEMWfzU8kcFxyOKfBiYyLA5Z/JchiQyIQxbvdnMit8Yhi1PclshNccjidDckcnkcsrjUpYlcGIcsbnNRIpfEIYshTk/k5DhkMdyJiZwWhyxaOSWRE+KQRVsfTMTMsaYuM8eRRIbruOY4ksgQ3XcrRxIZ6JRQLnzV5NPL8/AnEpZ36T/8+bqfLjV6s8jpbrjwLo+jSOREt83HN8VRJPJBN9+mb42jSOQdhqzeBsRRJPJGAxf1w+IoEnnF8L3e4DiKRP4wPIvSIo4ikYc2WZRGcZRtE2mVRWkXR9kqkYZZlKZxlOUTaZtFaR1HWTKR5lmUCeIoyyQyRRZlmjjK1IlMlEWZLI4yXSLTZVGmjKNMkcikWZSJ4yhtE5k6izJ9HKVVIgtkUaaMo0kESRredNH4XDmROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOolu/Zc9czBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iD6BW/t6T/NUl0iAAAAAElFTkSuQmCC">
+<style>
+:root{--bg:#f5f6f8;--sf:#fff;--tx:#14171f;--mu:#667085;--ac:#1f4fd1;--onac:#fff;--ac2:#eaf0ff;--bd:#e3e6ec;--bad:#c0362c;--ok:#1a7f4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1115;--sf:#171a21;--tx:#e8eaef;--mu:#9aa3b2;--ac:#6b93ff;--onac:#0b1020;--ac2:#1c2540;--bd:#262b36;--bad:#ff8f84;--ok:#52c58a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1115;--sf:#171a21;--tx:#e8eaef;--mu:#9aa3b2;--ac:#6b93ff;--onac:#0b1020;--ac2:#1c2540;--bd:#262b36;--bad:#ff8f84;--ok:#52c58a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#app{max-width:920px;margin:0 auto;padding:0 16px 40px}
+header{display:flex;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--bd);margin-bottom:12px}
+.brand{font-size:18px;font-weight:700;letter-spacing:-.2px}.sp{flex:1}
+h3{font-size:12px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);font-weight:600}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;align-items:center}
+.chip{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:6px;padding:7px 12px;font:inherit;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+#tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--bd);margin:12px 0 16px}
+.tab{border:0;background:none;color:var(--mu);padding:10px 14px;font:inherit;font-weight:500;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--tx);border-bottom-color:var(--ac)}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:16px;margin-bottom:12px}
+.in{width:100%;font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:10px 12px;margin:6px 0}
+.in:focus{outline:2px solid var(--ac);outline-offset:-1px}
+.b{display:inline-block;border:1px solid var(--ac);background:var(--ac);color:var(--onac);font:inherit;font-weight:500;border-radius:6px;padding:9px 16px;margin:4px 6px 4px 0;cursor:pointer}
+.b.alt{background:transparent;color:var(--tx);border-color:var(--bd)}.b:disabled{opacity:.5}.b.sm,.sm{padding:6px 12px;margin:0}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:12px 14px;margin:8px 0;cursor:pointer}
+.opt:hover,.chip:hover,.b.alt:hover{border-color:var(--mu)}
+.mu{color:var(--mu);font-size:14px;margin:4px 0}hr{border:0;border-top:1px solid var(--bd);margin:14px 0}
+.bar{height:6px;background:var(--bd);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)}
+.row span:first-child{font-weight:500}.row span{flex:1}.clk{cursor:pointer}
+.x{border:0;background:none;color:var(--mu);font:inherit;font-size:14px;cursor:pointer;flex:0;white-space:nowrap;padding:4px 6px}
+.big{font-size:30px;font-weight:600;text-align:center;padding:24px 8px}.big.sm{font-size:22px;padding:10px}
+.res{text-align:center;font-weight:600;font-size:18px}.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+.bub{padding:10px 14px;border-radius:8px;margin:8px 0;max-width:92%;overflow-wrap:anywhere}
+.bub.u{background:var(--ac2);margin-left:auto}.bub.a{background:var(--bg);border:1px solid var(--bd)}
+ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.stat{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:14px}.stat b{display:block;font-size:26px;font-weight:600;margin:2px 0 6px}.stat small{font-size:14px;color:var(--mu);font-weight:400}
+.lbl{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.hist{display:flex;gap:6px;height:90px}.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.hist i{width:100%;background:var(--ac);border-radius:3px 3px 0 0}.hist small{font-size:12px;color:var(--mu)}
+@keyframes pop{0%{transform:scale(.95)}100%{transform:scale(1)}}.res{animation:pop .25s}
+#sbtn:empty{display:none}.b.on{background:var(--ac2);border-color:var(--ac)}input[type=checkbox]{width:20px;height:20px}.collapsed{height:0;overflow:hidden}#mframe{margin-bottom:12px}
+</style></head><body><div id="app">
+<header><span class="brand">Lernbox</span><span class="sp"></span><button class="b alt sm" id="fbtn" onclick="togF()">Fokus 25</button><button class="b alt sm" id="mbtn" onclick="togM()">Musik</button><span id="sbtn"></span></header><div id="music"></div><div id="mframe" class="collapsed"></div><div id="sess"></div>
+<div class="scroll" id="subs"></div><div id="tabs"></div><div id="main"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=t=>esc(t).replace(/^#+\s*(.+)$/gm,'<b>$1</b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^[-*] /gm,'• ').replace(/\n/g,'<br>');
+let S=null;try{S=JSON.parse(localStorage.getItem('lernbox')||'null')}catch(e){}
+if(!S||!S.subs)S={cur:0,subs:[{n:'Englisch',e:'',en:1,cards:[]},{n:'Mathe',e:'',cards:[]}]};
+S.stats=S.stats||{};S.goal=S.goal||20;S.reps=S.reps||[];if(S.last)delete S.last.wait;
+const save=()=>{try{localStorage.setItem('lernbox',JSON.stringify(S))}catch(e){}};
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>dk(new Date());
+let tab='home',sample=null,imgOK=false,adding=0,confirmDel=0,pend=[],chats=S.chats||(S.chats={});
+let quiz={dir:0,mode:'type',unit:'',weak:0,card:null,state:'ask',ok:0,no:0,test:null};
+const L=s=>s.en?['Englisch','Deutsch']:['Vorne','Hinten'];
+const st=m=>{const e=$('#st');if(e)e.textContent=m};
+const err=e=>e&&e.code=='not_granted'?'Ohne Erlaubnis geht die KI nicht.':e&&e.code=='rate_limited'?'Gerade zu viele Anfragen – kurz warten.':(e&&e.message)||'Das hat nicht geklappt.';
+
+
+const DM={anthropic:'claude-sonnet-5-5',openai:'gpt-4o-mini',gemini:'gemini-3.8-flash'};
+const b64=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(bl)});
+function pj(t){t=t.replace(/```json|```/g,'');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));return JSON.parse(t.slice(a,b+1))}
+async function ai(p,imgs,json,onText){
+ const c=Object.assign({},S.cfg,{prov:'gemini'});if(!c.key)throw{message:'Trage zuerst unter  deinen Gemini-Schlüssel ein.'};
+ const im=await Promise.all((imgs||[]).map(b64)),m=c.model||DM[c.prov];let url,h={'content-type':'application/json'},body,get;
+ if(c.prov=='openai'){url='https://api.openai.com/v1/chat/completions';h.authorization='Bearer '+c.key;
+  body={model:m,messages:[{role:'user',content:[...im.map(d=>({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+d}})),{type:'text',text:p}]}]};get=j=>j.choices[0].message.content}
+ else if(c.prov=='gemini'){url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(c.key)}`;
+  body={contents:[{parts:[...im.map(d=>({inline_data:{mime_type:'image/jpeg',data:d}})),{text:p}]}]};get=j=>j.candidates[0].content.parts.map(x=>x.text||'').join('')}
+ else{url='https://api.anthropic.com/v1/messages';h['x-api-key']=c.key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';
+  body={model:m,max_tokens:3000,messages:[{role:'user',content:[...im.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}})),{type:'text',text:p}]}]};get=j=>j.content.map(x=>x.text||'').join('')}
+ let res,j,u=url;for(let k=0;k<3;k++){if(k==2&&!c.model)u=url.replace(m,'gemini-3.5-flash-lite');try{res=await fetch(u,{method:'POST',headers:h,body:JSON.stringify(body)});j=await res.json()}catch(e){throw{message:'Keine Verbindung zur KI. Internet prüfen.'}}if(res.status!=503&&res.status!=500)break;await new Promise(r=>setTimeout(r,1500*(k+1)))}
+ if(res.status==429)throw{message:'Zu viele Anfragen (Gratis-Limit) – kurz warten und nochmal versuchen.'};if(res.status==404)throw{message:'Das Modell gibt es nicht (mehr). Trage unter Einstellungen ein anderes ein, z. B. gemini-3.5-flash-lite.'};if(res.status==400||res.status==403){if(/API_KEY|api key/i.test(JSON.stringify(j.error||{})))throw{message:'Der API-Schlüssel wird nicht akzeptiert. Prüfe ihn unter Einstellungen.'}}if(res.status==503)throw{message:'Die KI ist gerade überlastet. Bitte gleich nochmal versuchen.'};if(!res.ok)throw{message:'KI-Fehler '+res.status+': '+((j.error&&(j.error.message||j.error))||'')};
+ let text;try{text=get(j)}catch(e){throw{message:'Keine Antwort von der KI (evtl. blockiert). Nochmal versuchen.'}}if(onText)onText({text});return json?pj(text):{text};
+}
+function provCh(){const p='gemini';$('#model').placeholder=DM[p];$('#mh').textContent='Modell leer lassen = '+DM[p]+'. Schlüssel gibt es bei '+({anthropic:'console.anthropic.com',openai:'platform.openai.com',gemini:'aistudio.google.com'})[p]+'.'}
+function vSet(){const c=S.cfg||{prov:'anthropic'};
+ $('#main').innerHTML=`<div class="card"><h3>KI-Verbindung</h3><p class="mu">Dein Schlüssel bleibt nur in diesem Browser und geht nur an den Anbieter. Setz beim Anbieter ein Ausgabenlimit.</p>
+ <p class="mu">Anbieter: <b>Gemini (Google)</b> · Schlüssel kostenlos erstellen auf aistudio.google.com → „Get API key“.</p>
+ <input id="key" type="password" class="in" placeholder="API-Schlüssel" value="${esc(c.key||'')}" autocomplete="off">
+ <input id="model" class="in" placeholder="Modell" value="${esc(c.model||'')}"><p class="mu" id="mh"></p>
+ <button class="b" onclick="saveCfg()">Speichern</button><button class="b alt" onclick="testCfg()">Testen</button><div id="st" class="mu"></div></div>
+ <div class="card"><h3>Darstellung und Ziel</h3><label class="mu">Tagesziel (Karten pro Tag)</label><input id="goal" type="number" min="5" max="500" class="in" value="${S.goal}"><label class="mu">Design</label><select id="theme" class="in"><option value="">Automatisch</option><option value="light" ${S.theme=='light'?'selected':''}>Hell</option><option value="dark" ${S.theme=='dark'?'selected':''}>Dunkel</option></select><button class="b" onclick="savePref()">Speichern</button></div>
+ <div class="card"><h3>Daten sichern</h3><p class="mu">Deine Karten und Berichte liegen nur in diesem Browser. Sichere sie ab und zu.</p><button class="b alt" onclick="exportD()"> Sichern</button><label class="b alt"> Laden<input type="file" accept=".json" hidden onchange="importD(this.files[0])"></label></div>`;provCh()}
+function saveCfg(){S.cfg={prov:'gemini',key:$('#key').value.trim(),model:$('#model').value.trim()};sample=!!S.cfg.key;save();st('Gespeichert.')}
+async function testCfg(){saveCfg();st('Teste …');try{await ai('Antworte nur mit dem Wort: ok');st('✓ Verbindung klappt.')}catch(e){st(err(e))}}
+function exportD(){const d=JSON.parse(JSON.stringify(S));if(d.cfg)delete d.cfg.key;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='lernbox-sicherung.json';a.click()}
+async function importD(f){if(!f)return;try{const d=JSON.parse(await f.text());if(!d.subs)throw 0;d.cfg=S.cfg;S=d;chats=S.chats||(S.chats={});save();render();st('Geladen.')}catch(e){st('Datei passt nicht.')}}
+async function prep(f){const b=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+function render(){
+ $('#subs').innerHTML=S.subs.map((x,i)=>`<button class="chip ${i==S.cur?'on':''}" onclick="selS(${i})">${esc(x.n)}</button>`).join('')+
+ (adding?`<input id="ns" class="in" style="width:150px;margin:0" placeholder="Fachname" onkeydown="if(event.key=='Enter')addS()"><button class="b" style="margin:0" onclick="addS()">OK</button>`:`<button class="chip" onclick="adding=1;render();$('#ns').focus()">＋ Fach</button>`);
+ $('#tabs').innerHTML=[['home','Übersicht'],['cards','Karten'],['quiz','Üben'],['help','Helfer'],['plan','Plan'],['rep','Bericht'],['set','Einstellungen']].map(([k,l])=>`<button class="tab ${tab==k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
+ ({home:vHome,cards:vCards,quiz:vQuiz,help:vHelp,plan:vPlan,rep:vRep,set:vSet})[tab](S.subs[S.cur]);hdr();
+}
+function selS(i){S.cur=i;confirmDel=0;quiz={dir:0,mode:quiz.mode,unit:'',weak:0,card:null,state:'ask',ok:0,no:0,test:null};save();render()}
+function addS(){const v=$('#ns').value.trim();adding=0;if(v){S.subs.push({n:v,e:'',en:/engl/i.test(v)?1:0,cards:[]});selS(S.subs.length-1);return}render()}
+function delS(){if(!confirmDel){confirmDel=1;return render()}S.subs.splice(S.cur,1);S.cur=0;confirmDel=0;save();render()}
+function del(i){S.subs[S.cur].cards.splice(i,1);save();render()}
+const unitVal=()=>(($('#unit')||{}).value||'').trim();
+
+function vCards(s){
+ const[a,b]=L(s);
+ $('#main').innerHTML=`${scanH()}<div class="card"><h3>Karten hinzufügen</h3>
+ <input id="unit" class="in" placeholder="Lektion / Unit (optional), z. B. Unit 3">
+ <p class="mu">Eine Karte pro Zeile: ${a} = ${b}</p>
+ <textarea id="paste" rows="4" class="in" placeholder="to arrive = ankommen"></textarea>
+ <button class="b" onclick="addPaste()">Hinzufügen</button>
+ ${sample?`<hr><h3>Vokabelseite scannen</h3><p class="mu">Fotografiere eine Seite aus Heft oder Buch. Gemini liest alle Wörter ab, du prüfst sie kurz und übernimmst sie.</p><label class="b">Foto aufnehmen<input type="file" accept="image/*" capture="environment" hidden onchange="scan(this.files)"></label><label class="b alt">Aus Galerie wählen<input type="file" accept="image/*" multiple hidden onchange="scan(this.files)"></label>`:'<hr><p class="mu">Für den Foto-Scan trägst du unter Einstellungen deinen Gemini-Schlüssel ein.</p>'}
+ ${sample?`<hr><p class="mu">Oder beschreibe, was du lernen willst. Bei Schulbüchern kann Claude danebenliegen – Screenshots sind genauer.</p><input id="desc" class="in" placeholder="z. B. Green Line Unit 3, von „to arrive“ bis „suitcase“"><button class="b" onclick="fromDesc()">Von Claude erstellen</button>`:''}
+ <div id="st" class="mu"></div></div>
+ <div class="card"><h3>${s.cards.length} Karten</h3><input id="cq" class="in" placeholder="Karten durchsuchen" value="${esc(cq)}" oninput="cq=this.value;const a=$('#paste').value,u=$('#unit').value;vCards(S.subs[S.cur]);$('#paste').value=a;$('#unit').value=u;const e=$('#cq');e.focus();e.setSelectionRange(cq.length,cq.length)">${s.cards.map((c,i)=>(cq&&!(c.f+' '+c.b+' '+(c.u||'')).toLowerCase().includes(cq.toLowerCase()))?'':ed===i?`<div class="row"><input class="in" id="ef" value="${esc(c.f)}"><input class="in" id="eb" value="${esc(c.b)}"><button class="x" onclick="saveE(${i})">✓</button></div>`:`<div class="row"><span>${esc(c.f)}${c.u?` <small class="mu">${esc(c.u)}</small>`:''}</span><span class="mu">${esc(c.b)}</span><button class="x" onclick="ed=${i};render()">✎</button><button class="x" onclick="del(${i})">✕</button></div>`).join('')}
+ <p><button class="b alt" onclick="renS()">Fach umbenennen</button><button class="b alt" onclick="copyC()"> Karten kopieren</button>${S.subs.length>1?`<button class="b alt" onclick="delS()">${confirmDel?'Wirklich löschen?':'Fach löschen'}</button>`:''}</p></div>`;
+}
+async function copyC(){try{await navigator.clipboard.writeText(S.subs[S.cur].cards.map(c=>c.f+' = '+c.b).join('\n'));st('Kopiert.')}catch(e){st('Kopieren geht hier nicht.')}}
+function add(r,u){
+ const s=S.subs[S.cur];if(!Array.isArray(r))throw{message:'Ich konnte keine Karten erkennen.'};
+ let n=0;for(const x of r){const f=String(x.f||'').trim(),b=String(x.b||'').trim();if(f&&b&&!s.cards.some(c=>c.f==f&&c.b==b)){s.cards.push({f,b,k:0,u:u||''});n++}}
+ save();render();st(n+' Karten hinzugefügt.');
+}
+function addPaste(){
+ const r=$('#paste').value.split('\n').map(l=>{const p=l.split(/\s*(?:=|\t| - )\s*/);return{f:p[0],b:p.slice(1).join(' = ')}});
+ try{add(r,unitVal())}catch(e){st(err(e))}
+}
+const cardPrompt=s=>s.en?'Gib je Eintrag den englischen Begriff in "f" und die deutsche Übersetzung in "b" an.':'Gib je Eintrag die Frage oder den Begriff in "f" und die Antwort in "b" an.';
+async function fromImgs(fl){
+ const s=S.subs[S.cur],u=unitVal();st('Claude liest die Bilder …');
+ try{const bl=await Promise.all([...fl].slice(0,6).map(prep));
+  add(await ai(`Lies alle Vokabeln bzw. Karteikarten aus den Bildern ab. Fach: ${s.n}. ${cardPrompt(s)} Keine Beispielsätze, keine Lautschrift. Antworte nur mit einem JSON-Array: [{"f":"","b":""}]`,bl,1),u)}
+ catch(e){st(err(e))}
+}
+async function fromDesc(){
+ const s=S.subs[S.cur],d=$('#desc').value.trim(),u=unitVal()||d.slice(0,30);if(!d)return;st('Claude erstellt Karten …');
+ try{add(await ai(`Erstelle bis zu 40 Karteikarten. Fach: ${s.n}. Wunsch: ${d}. ${cardPrompt(s)} Antworte nur mit einem JSON-Array: [{"f":"","b":""}]`,null,1),u)}
+ catch(e){st(err(e))}
+}
+
+const norm=s=>String(s).toLowerCase().replace(/\(.*?\)/g,'').replace(/^to /,'').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim();
+const pool=()=>quiz.only?quiz.only.filter(c=>S.subs[S.cur].cards.includes(c)):S.subs[S.cur].cards.filter(c=>(!quiz.unit||c.u==quiz.unit)&&(!quiz.weak||(c.k||0)<2)&&(!quiz.due||!c.due||c.due<=today()));
+function pick(P){
+ const t=today(),w=P.map(x=>(5-(x.k||0))*((!x.due||x.due<=t)?4:1));
+ const go=()=>{let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<P.length;i++){r-=w[i];if(r<=0)return P[i]}return P[0]};
+ let x=go();if(P.length>1&&x===quiz.last)x=go();return x;
+}
+function setQ(k,v){quiz.only=null;quiz[k]=v;quiz.card=null;quiz.state='ask';quiz.opts=null;quiz.test=null;render()}
+function startTest(){const P=pool();if(!P.length)return;quiz.test={n:0,total:Math.min(10,P.length),ok:0,seen:[]};quiz.card=null;quiz.state='ask';quiz.ok=quiz.no=0;render()}
+const note=p=>p>=92?1:p>=81?2:p>=67?3:p>=50?4:p>=30?5:6;
+function vQuiz(s){
+ const q=quiz,P=pool(),all=s.cards,[a,b]=L(s);
+ if(!all.length){$('#main').innerHTML='<div class="card"><p>Noch keine Karten. Füge im Tab „Karten“ welche hinzu.</p></div>';return}
+ const units=[...new Set(all.map(c=>c.u).filter(Boolean))],sure=all.filter(c=>(c.k||0)>=3).length;
+ const top=`<div class="card"><div class="mu">Heute ${S.stats[today()]||0}/${S.goal} ·  ${streak()} Tage · ${sure} von ${all.length} sicher</div><div class="bar"><i style="width:${sure/all.length*100}%"></i></div>
+ <div class="scroll" style="margin-top:10px">${[['type','⌨ Tippen'],['mc',' Auswahl'],['flip',' Karte']].map(([k,l])=>`<button class="chip ${q.mode==k?'on':''}" onclick="setQ('mode','${k}')">${l}</button>`).join('')}
+ <button class="chip" onclick="setQ('dir',1-quiz.dir)">${q.dir?b+' → '+a:a+' → '+b} ⇄</button>
+ <button class="chip ${q.weak?'on':''}" onclick="setQ('weak',1-quiz.weak)">Nur schwache</button><button class="chip ${q.due?'on':''}" onclick="setQ('due',1-(quiz.due||0))">Nur fällige</button>${q.only?`<button class="chip on" onclick="setQ('weak',0)">Fehler-Runde beenden</button>`:''}
+ ${units.length?`<select class="chip" onchange="setQ('unit',this.value)"><option value="">Alle Lektionen</option>${units.map(u=>`<option ${u==q.unit?'selected':''}>${esc(u)}</option>`).join('')}</select>`:''}
+ <button class="chip ${q.test?'on':''}" onclick="startTest()"> Test (10)</button></div></div>`;
+ if(!P.length){$('#main').innerHTML=top+'<div class="card"><p>In dieser Auswahl sind keine Karten.</p></div>';return}
+ if(q.test&&q.test.done){const t=q.test,p=Math.round(t.ok/t.total*100);
+  $('#main').innerHTML=top+`<div class="card"><div class="big">Note ${note(p)}</div><p style="text-align:center">${t.ok} von ${t.total} richtig (${p} %)</p><p style="text-align:center"><button class="b" onclick="startTest()">Neuer Test</button><button class="b alt" onclick="setQ('mode',quiz.mode)">Zurück</button></p>${(t.wrong||[]).length?`<h3>Das war falsch</h3>${t.wrong.map(c=>`<div class="row"><span>${esc(c.f)}</span><span class="mu">${esc(c.b)}</span></div>`).join('')}<p style="text-align:center"><button class="b" onclick="redo()">Fehler nochmal üben</button></p>`:''}</div>`;return}
+ if(!q.card||!P.includes(q.card)){q.card=pick(q.test?P.filter(c=>!q.test.seen.includes(c)):P);if(q.test)q.test.seen.push(q.card);q.state='ask';q.opts=null}
+ const c=q.card,fw=!q.dir,ask=fw?c.f:c.b,ans=fw?c.b:c.f;let body;
+ if(q.state=='ask'){
+  if(q.mode=='type')body=`<input id="ans" class="in" autocomplete="off" autocapitalize="none" autocorrect="off" placeholder="Antwort …" onkeydown="if(event.key=='Enter')check()"><button class="b" onclick="check()">Prüfen</button>${(window.SpeechRecognition||window.webkitSpeechRecognition)?'<button class="b alt" onclick="dict()">Sprechen</button>':''}`;
+  else if(q.mode=='mc'){q.opts=q.opts||shuf([ans,...shuf(all.filter(x=>x!==c).map(x=>fw?x.b:x.f).filter((v,i,A)=>v!=ans&&A.indexOf(v)==i)).slice(0,3)]);body=q.opts.map((o,i)=>`<button class="opt" onclick="choose(${i})">${esc(o)}</button>`).join('')}
+  else body=`<button class="b" onclick="quiz.state='flip';render()">Antwort zeigen</button>`;
+ }else if(q.state=='flip')body=`<div class="big sm">${esc(ans)}</div><button class="b" onclick="grade(true)">Wusste ich ✓</button><button class="b alt" onclick="grade(false)">Nochmal ✗</button>`;
+ else if(q.state=='wait')body='<p class="mu" style="text-align:center">Claude prüft deine Antwort …</p>';
+ else body=`<div class="res ${q.right?'ok':'bad'}">${q.right?'✓ Richtig!':'✗ Nicht ganz'}</div>${q.hint?`<p class="mu" style="text-align:center">${esc(q.hint)}</p>`:''}<div class="big sm">${esc(ans)}</div>${q.right?'':`<button class="b alt" onclick="override()">Doch richtig</button>`}<button class="b" onclick="nextQ()">Weiter</button>`;
+ $('#main').innerHTML=top+`<div class="card"><div class="row" style="border:0"><span class="mu">${q.test?`Test ${q.test.n+1}/${q.test.total}`:''}</span><span class="mu" style="text-align:right">✓ ${q.ok} · ✗ ${q.no} ${s.en?`<button class="x" onclick="speak(quiz.card.f)">Anhören</button>`:''}</span></div><div class="big">${esc(ask)}</div>${body}</div>`;
+ if(q.state=='ask'&&q.mode=='type')$('#ans').focus();
+}
+function streak(){let n=0,d=new Date();if(!S.stats[dk(d)])d.setDate(d.getDate()-1);while(S.stats[dk(d)]>0){n++;d.setDate(d.getDate()-1)}return n}
+function grade(r){const q=quiz;q.right=r;logC(r);try{navigator.vibrate&&navigator.vibrate(r?15:[30,40,30])}catch(e){}q.prevK=q.card.k||0;q.card.k=r?Math.min(4,q.prevK+1):0;setDue(q.card);if(q.test&&!r)(q.test.wrong=q.test.wrong||[]).push(q.card);r?q.ok++:q.no++;if(q.test&&r)q.test.ok++;S.stats[today()]=(S.stats[today()]||0)+1;save();if(q.mode=='flip')nextQ();else{q.state='res';render()}}
+async function check(){const q=quiz,ans=q.dir?q.card.f:q.card.b,ask=q.dir?q.card.b:q.card.f,raw=$('#ans').value.trim(),v=norm(raw);q.ua=raw;q.hint='';
+ if(v&&(norm(ans)==v||ans.split(/[;,\/]/).map(norm).includes(v)))return grade(true);
+ if(!raw||!sample)return grade(false);
+ q.state='wait';render();
+ try{const r=await ai(`Ein Schüler übt Karteikarten (Fach ${S.subs[S.cur].n}). Aufgabe: „${ask}“. Erwartete Antwort: „${ans}“. Antwort des Schülers: „${raw}“. Ist die Antwort inhaltlich richtig? Synonyme und kleine Tippfehler sind erlaubt. Antworte nur mit JSON: {"ok":true,"hint":"ein kurzer, einfacher Satz auf Deutsch"}`,null,1);q.hint=String(r.hint||'');grade(!!r.ok)}catch(e){grade(false)}}
+function choose(i){const q=quiz;q.ua=q.opts[i];grade(q.opts[i]==(q.dir?q.card.f:q.card.b))}
+function override(){const q=quiz;q.right=true;if(S.sess&&S.sess.log.length)S.sess.log[S.sess.log.length-1].v=1;q.no--;q.ok++;if(q.test)q.test.ok++;q.card.k=Math.min(4,q.prevK+1);setDue(q.card);if(q.test&&q.test.wrong)q.test.wrong=q.test.wrong.filter(c=>c!==q.card);save();render()}
+function nextQ(){const q=quiz;q.hint='';q.last=q.card;q.card=null;q.state='ask';q.opts=null;if(q.test&&++q.test.n>=q.test.total)q.test.done=1;render()}
+
+const SCORE=`
+
+WICHTIG: Hat der Schüler gerade eine Lösung oder Antwort gegeben, die du bewertet hast, dann schreibe als allerletzte Zeile genau: [[PUNKTE: n/10; THEMA: kurzes Thema]] (n = wie gut die Antwort war, 0 bis 10). Sonst schreibe diese Zeile nicht.`;
+const shown=t=>{const i=String(t).indexOf('[[');return(i<0?String(t):String(t).slice(0,i)).trim()};
+function logH(t){const i=t.indexOf('[[PUNKTE:');if(i<0||!S.sess)return;const p=t.slice(i+9).split(';'),n=parseInt(p[0]),th=(p[1]||'').replace('THEMA:','').replace(']]','').trim();if(isNaN(n))return;S.sess.log.push({k:'help',sub:S.subs[S.cur].n,q:th,v:Math.min(10,n)/10,t:Date.now()});save();hdr()}
+const MODE={check:'Aufgabe: Prüfe die Lösung des Schülers Schritt für Schritt. Sag klar, was richtig ist (✓) und wo genau der erste Fehler liegt (✗). Zeige dann den richtigen Weg und nenne am Ende das richtige Ergebnis.',
+ explain:'Aufgabe: Erkläre das Thema verständlich und mit einem kleinen Beispiel.',
+ quiz:'Aufgabe: Frag den Schüler ab. Stelle immer genau eine Frage, bewerte die Antwort kurz und stelle dann die nächste.',
+ practice:'Aufgabe: Denk dir zum genannten Thema genau eine Übungsaufgabe mittlerer Schwierigkeit aus. Warte auf die Lösung des Schülers, korrigiere sie dann Schritt für Schritt und biete eine neue Aufgabe an (auf Wunsch leichter oder schwerer).'};
+function vHelp(s){
+ const c=chats[S.cur]||(chats[S.cur]={m:[],mode:'check'});
+ $('#main').innerHTML=`<div class="card"><div class="scroll">${[['check',' Korrigieren'],['explain',' Erklären'],['practice',' Übungsaufgabe'],['quiz',' Abfragen']].map(([k,l])=>`<button class="chip ${c.mode==k?'on':''}" onclick="chats[S.cur].mode='${k}';render()">${l}</button>`).join('')}</div><div id="msgs"></div>
+ ${sample?`<textarea id="msg" rows="2" class="in" placeholder="Deine Aufgabe, Lösung oder Frage …"></textarea><div class="row" style="border:0">${imgOK?`<label class="b alt"> Foto<input type="file" accept="image/*" multiple hidden onchange="attach(this.files)"></label><span id="att" class="mu"></span>`:''}<button class="b" id="send" onclick="send()">Senden</button></div>
+ <div><button class="chip" onclick="chatToCards()">→ Karteikarten daraus machen</button> <button class="chip" onclick="chats[S.cur].m=[];render()">Neues Gespräch</button></div><div id="st" class="mu"></div>`:'<p class="mu">Der Lernhelfer braucht einen API-Schlüssel – trage ihn unter  ein.</p>'}</div>`;
+ msgs();
+}
+function msgs(){
+ const e=$('#msgs');if(!e)return;const c=chats[S.cur];
+ e.innerHTML=c.m.map((x,i)=>`<div class="bub ${x.r}">${x.r=='a'&&x.t?`<button class="x" style="float:right" onclick="speakM(${i})">Anhören</button>`:''}${md(shown(x.t)||'…')}${x.n?` <span class="mu">×${x.n}</span>`:''}</div>`).join('');
+ if(c.m.length)e.lastElementChild.scrollIntoView({block:'nearest'});
+}
+async function attach(fl){pend.push(...await Promise.all([...fl].slice(0,4).map(prep)));$('#att').textContent=pend.length+' Foto(s)'}
+async function send(){
+ const c=chats[S.cur],s=S.subs[S.cur],t=$('#msg').value.trim();if(!t&&!pend.length)return;
+ if(c.m.length>30)c.m.splice(0,c.m.length-30);c.m.push({r:'u',t:t||'(Foto)',n:pend.length});const imgs=pend;pend=[];const bot={r:'a',t:''};c.m.push(bot);
+ $('#msg').value='';$('#att')&&($('#att').textContent='');$('#send').disabled=true;msgs();
+ const hist=c.m.slice(-10,-2).map(x=>(x.r=='u'?'Schüler: ':'Du: ')+shown(x.t)).join('\n');
+ const p=`Du bist ein freundlicher Lernhelfer für das Fach ${s.n}. Antworte auf Deutsch, einfach und kurz, ohne Fachjargon. Schreibe Mathe in normaler Schrift (z. B. x^2, 3/4), kein LaTeX.\n${MODE[c.mode]}\n\n${hist?'Bisheriges Gespräch:\n'+hist+'\n\n':''}Neue Nachricht vom Schüler: ${t||'Bitte schau dir das Foto an.'}${c.mode!='explain'?SCORE:''}`;
+ try{const r=await ai(p,imgs,0,({text})=>{bot.t=text;msgs()});bot.t=r.text||bot.t;logH(bot.t)}catch(e){bot.t=bot.t||err(e)}
+ msgs();save();$('#send')&&($('#send').disabled=false);
+}
+async function chatToCards(){
+ const c=chats[S.cur],s=S.subs[S.cur],t=c.m.filter(x=>x.r=='a'&&x.t).slice(-3).map(x=>shown(x.t)).join('\n');if(!t)return st('Erst etwas im Lernhelfer besprechen.');
+ st('Erstelle Karten …');
+ try{const r=await ai(`Mache aus diesem Lernstoff Karteikarten (Fach ${s.n}). ${cardPrompt(s)} Antworte nur mit einem JSON-Array: [{"f":"","b":""}]\n\n${t}`,null,1);tab='cards';add(r,'Lernhelfer')}catch(e){st(err(e))}
+}
+const mm=ms=>Math.floor(ms/60000)+' Min';
+function hdr(){const s=S.sess;$('#sbtn').innerHTML=s?'':'<button class="b" style="margin:0" onclick="startS()">Lernmodus starten</button>';
+ $('#sess').innerHTML=s?`<div class="card" style="background:var(--ac2);display:flex;gap:10px;align-items:center;justify-content:space-between"><span><b>Lernmodus aktiv</b> · ${mm(Date.now()-s.start)} · ${s.log.length} Aufgaben<br><span class="mu">Üben in Abfragen und Lernhelfer wird mitgeschrieben.</span></span><button class="b" style="margin:0" onclick="endS()">Beenden</button></div>`:''}
+setInterval(()=>{if(S.sess)hdr()},15000);
+function startS(){S.sess={start:Date.now(),log:[]};save();tab='quiz';render()}
+function logC(r){if(!S.sess)return;const q=quiz,c=q.card,fw=!q.dir;S.sess.log.push({k:'card',sub:S.subs[S.cur].n,q:fw?c.f:c.b,a:fw?c.b:c.f,u:q.ua||'',v:r?1:0,t:Date.now()});q.ua='';save();hdr()}
+async function endS(){const s=S.sess;if(!s)return;S.sess=null;save();if(!s.log.length)return render();
+ const mins=Math.max(1,Math.round((Date.now()-s.start)/60000)),L=s.log,avg=a=>a.reduce((t,x)=>t+x.v,0)/a.length,acc=avg(L),subs={};
+ L.forEach(x=>{(subs[x.sub]=subs[x.sub]||[]).push(x)});
+ let calc=Math.max(1,Math.min(10,Math.round(1+9*acc)));if(L.length<5)calc=Math.min(calc,7);
+ const rep={d:Date.now(),mins,n:L.length,acc:Math.round(acc*100),score:calc,by:Object.entries(subs).map(([n,a])=>({n,c:a.length,p:Math.round(avg(a)*100)})),wait:1};
+ S.last=rep;tab='rep';render();
+ const data=Object.entries(subs).map(([n,a])=>`Fach ${n}: ${a.length} Aufgaben, ${Math.round(avg(a)*100)} % richtig.\n`+a.filter(x=>x.v<1).slice(0,15).map(x=>x.k=='card'?`  falsch: „${x.q}“, richtig wäre „${x.a}“, Antwort: „${x.u||'–'}“`:`  schwach (${Math.round(x.v*10)}/10): ${x.q}`).join('\n')+'\n  gut: '+a.filter(x=>x.v>=.8).slice(0,8).map(x=>x.q).join('; ')).join('\n');
+ try{if(!sample)throw 0;const r=await ai(`Du bist ein freundlicher Lerncoach. Ein Schüler hat ${mins} Minuten im Lernmodus geübt (${L.length} Aufgaben, ${rep.acc} % richtig). Der rechnerische Score ist ${calc} von 10; weiche höchstens um 1 davon ab.\n${data}\n\nSchreibe in einfachem Deutsch ohne Fachjargon. Antworte nur mit JSON: {"score":7,"summary":"2 Sätze","gut":["was schon gut klappt"],"schwach":["was noch hakt, konkret"],"tipps":["konkrete nächste Lernschritte"],"prognose":"2-3 Sätze: wie es weitergeht, wenn er so weitermacht, und was er als Nächstes lernen sollte"}`,null,1);
+  Object.assign(rep,{score:Math.max(1,Math.min(10,Math.round(+r.score)||calc)),summary:r.summary,gut:r.gut,schwach:r.schwach,tipps:r.tipps,prognose:r.prognose})}
+ catch(e){rep.summary='Die KI-Auswertung war nicht möglich – hier ist dein rechnerischer Score.'}
+ delete rep.wait;S.reps.unshift(rep);S.reps=S.reps.slice(0,15);save();if(tab=='rep')render()}
+function vRep(){const r=S.last||S.reps[0];
+ if(!r){$('#main').innerHTML='<div class="card"><p>Noch kein Bericht. Starte oben den <b>Lernmodus</b>, übe in Abfragen und Lernhelfer und beende ihn – dann bekommst du Score und Prognose.</p></div>';return}
+ const li=a=>Array.isArray(a)&&a.length?'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
+ $('#main').innerHTML=`<div class="card"><div class="mu">${new Date(r.d).toLocaleDateString('de-DE')} · ${r.mins} Min · ${r.n} Aufgaben</div><div class="big">${r.score}/10</div>${r.wait?'<p class="mu" style="text-align:center">Claude schreibt deinen Bericht …</p>':`<p>${esc(r.summary||'')}</p>`}
+ ${r.by.map(x=>`<div class="mu">${esc(x.n)} · ${x.c} Aufgaben · ${x.p} %</div><div class="bar"><i style="width:${x.p}%"></i></div>`).join('')}</div>
+ ${r.gut?`<div class="card"><h3> Das kannst du schon gut</h3>${li(r.gut)}</div>`:''}${r.schwach?`<div class="card"><h3> Hier hakt es noch</h3>${li(r.schwach)}</div>`:''}${r.tipps?`<div class="card"><h3> Das solltest du als Nächstes üben</h3>${li(r.tipps)}</div>`:''}${r.prognose?`<div class="card"><h3> Prognose</h3><p>${esc(r.prognose)}</p></div>`:''}
+ ${S.reps.length>1?`<div class="card"><h3> Verlauf</h3><div class="hist">${S.reps.slice(0,10).reverse().map(x=>`<div><i style="height:${x.score*9}%"></i><small>${x.score}</small></div>`).join('')}</div></div><div class="card"><h3>Frühere Sessions</h3>${S.reps.map((x,i)=>`<div class="row"><span>${new Date(x.d).toLocaleDateString('de-DE')}</span><span>${x.score}/10</span><button class="x" onclick="S.last=S.reps[${i}];render()">›</button></div>`).join('')}</div>`:''}`}
+let ed=-1;
+function saveE(i){const f=$('#ef').value.trim(),b=$('#eb').value.trim();if(f&&b){S.subs[S.cur].cards[i].f=f;S.subs[S.cur].cards[i].b=b;save()}ed=-1;render()}
+function speakM(i){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(shown(chats[S.cur].m[i].t).slice(0,600));u.lang='de-DE';speechSynthesis.speak(u)}catch(e){}}
+const ld=d=>new Date(d+'T00:00'),dleft=d=>Math.round((ld(d)-ld(today()))/864e5);
+const fd=d=>ld(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'});
+function vPlan(){
+ S.tests=S.tests||[];const T=[...S.tests].sort((a,b)=>a.d<b.d?-1:1),todo=[];
+ S.tests.forEach(t=>(t.plan||[]).forEach(x=>{if(x.d==today()&&!x.ok)todo.push(t.sub+': '+x.a)}));
+ $('#main').innerHTML=`${todo.length?`<div class="card" style="background:var(--ac2)"><h3> Heute dran</h3><ul>${todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ <div class="card"><h3>Klassenarbeit eintragen</h3><select id="ts" class="in">${S.subs.map(x=>`<option>${esc(x.n)}</option>`).join('')}</select><input id="td" type="date" class="in"><input id="tt" class="in" placeholder="Thema, z. B. Unit 3 oder Bruchrechnen"><button class="b" onclick="addT()">Hinzufügen</button><div id="st" class="mu"></div></div>
+ ${T.map(t=>{const n=dleft(t.d);return `<div class="card"><div class="row" style="border:0"><span>${esc(t.sub)} · ${esc(t.t||'')}<br><small class="mu">${fd(t.d)} · ${n<0?'vorbei':n==0?'heute!':'in '+n+' Tagen'}</small></span><button class="x" onclick="delT('${t.id}')">✕</button></div>
+ ${(t.plan||[]).map((x,i)=>`<label class="row" style="${x.ok?'opacity:.5':''}"><input type="checkbox" ${x.ok?'checked':''} onchange="tickT('${t.id}',${i})" style="flex:0"><span style="font-weight:400"><b>${fd(x.d)}</b> ${esc(x.a)}</span></label>`).join('')}
+ ${n>=0&&sample?`<button class="b alt" onclick="planT('${t.id}')"> Lernplan ${t.plan?'neu ':''}erstellen</button>`:''}</div>`}).join('')}`}
+function addT(){const d=$('#td').value,t=$('#tt').value.trim();if(!d)return st('Bitte ein Datum wählen.');S.tests.push({id:'t'+Date.now(),sub:$('#ts').value,d,t});save();render()}
+function delT(id){S.tests=S.tests.filter(x=>x.id!=id);save();render()}
+function tickT(id,i){const x=S.tests.find(t=>t.id==id).plan[i];x.ok=x.ok?0:1;save();render()}
+async function planT(id){const t=S.tests.find(x=>x.id==id);st('Claude erstellt deinen Plan …');
+ const sub=S.subs.find(x=>x.n==t.sub),weak=((S.reps[0]||{}).schwach||[]).join('; '),w=sub?sub.cards.filter(c=>(c.k||0)<2).slice(0,15).map(c=>c.f).join(', '):'';
+ try{const r=await ai(`Heute ist ${today()}. Ein Schüler schreibt am ${t.d} eine Klassenarbeit in ${t.sub}, Thema: ${t.t||'allgemein'}. Erstelle einen realistischen Lernplan mit je einer kurzen Aufgabe (10 bis 25 Minuten) pro Tag ab heute bis einen Tag vor der Arbeit, höchstens 14 Tage, am Tag davor eine Wiederholung. ${weak?'Schwächen laut letzter Auswertung: '+weak+'. ':''}${w?'Noch unsichere Karten: '+w+'. ':''}Einfaches Deutsch. Antworte nur mit JSON: [{"d":"JJJJ-MM-TT","a":"Aufgabe"}]`,null,1);
+  if(!Array.isArray(r))throw{message:'Der Plan war nicht lesbar. Nochmal versuchen.'};
+  t.plan=r.filter(x=>x&&x.d&&x.a).map(x=>({d:String(x.d).slice(0,10),a:String(x.a),ok:0}));save();render()}catch(e){st(err(e))}}
+
+function vHome(){
+ const td=S.stats[today()]||0,du=S.subs.reduce((a,x)=>a+x.cards.filter(c=>!c.due||c.due<=today()).length,0),all=S.subs.reduce((a,x)=>a+x.cards.length,0),sure=S.subs.reduce((a,x)=>a+x.cards.filter(c=>(c.k||0)>=3).length,0),r=S.reps[0];
+ S.tests=S.tests||[];const up=S.tests.filter(t=>dleft(t.d)>=0).sort((a,b)=>a.d<b.d?-1:1).slice(0,3),todo=[];
+ S.tests.forEach(t=>(t.plan||[]).forEach(x=>{if(x.d==today()&&!x.ok)todo.push(t.sub+': '+x.a)}));
+ const stp=[[!!(S.cfg&&S.cfg.key),'Gemini-Schlüssel eintragen','set'],[all>0,'Karten anlegen: Foto, Text oder Beschreibung','cards'],[td>0||S.reps.length>0,'Erste Abfrage machen','quiz']];
+ const ob=stp.every(x=>x[0])?'':`<div class="card"><h3>Erste Schritte</h3>${stp.map((x,i)=>`<div class="row clk" onclick="tab='${x[2]}';render()"><span>${i+1}. ${x[1]}</span><span class="mu" style="text-align:right;flex:0">${x[0]?'erledigt':'offen'}</span></div>`).join('')}</div>`;
+ $('#main').innerHTML=`${ob}<div class="grid">
+ <div class="stat"><span class="lbl">Heute geübt</span><b>${td}<small> / ${S.goal}</small></b><div class="bar"><i style="width:${Math.min(100,td/S.goal*100)}%"></i></div></div>
+ <div class="stat"><span class="lbl">Heute fällig</span><b>${du}<small> Karten</small></b></div>
+ <div class="stat"><span class="lbl">Serie</span><b>${streak()}<small> Tage</small></b></div>
+ <div class="stat"><span class="lbl">Sicher gelernt</span><b>${sure}<small> / ${all}</small></b><div class="bar"><i style="width:${all?sure/all*100:0}%"></i></div></div>
+ <div class="stat"><span class="lbl">Letzter Score</span><b>${r?r.score:'–'}<small> / 10</small></b></div></div>
+ <div class="card"><h3>Fächer</h3>${S.subs.map((x,i)=>{const n=x.cards.length,m=x.cards.filter(c=>(c.k||0)>=3).length;return `<div class="row clk" onclick="selS(${i});tab='quiz';render()"><span>${esc(x.n)}</span><span class="mu" style="text-align:right">${n} Karten · ${m} sicher</span></div>`}).join('')}</div>
+ ${todo.length?`<div class="card"><h3>Heute laut Plan</h3><ul>${todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+ ${up.length?`<div class="card"><h3>Nächste Klassenarbeiten</h3>${up.map(t=>`<div class="row"><span>${esc(t.sub)} · ${esc(t.t||'')}</span><span class="mu" style="text-align:right">${fd(t.d)} · ${dleft(t.d)==0?'heute':'in '+dleft(t.d)+' Tagen'}</span></div>`).join('')}</div>`:''}
+ <div class="card"><h3>Loslegen</h3><button class="b" onclick="tab='quiz';render()">Abfragen starten</button><label class="b alt">Vokabelseite fotografieren<input type="file" accept="image/*" capture="environment" hidden onchange="const f=this.files;tab='cards';render();scan(f)"></label><button class="b alt" onclick="tab='help';render()">Lernhelfer</button>${S.sess?'':'<button class="b alt" onclick="startS()">Lernmodus starten</button>'}</div>`}
+const PRE=[['Deep Focus','playlist/37i9dQZF1DWZeKCadgRdKQ'],['Lo-Fi Beats','playlist/37i9dQZF1DWWQRwui0ExPn'],['Peaceful Piano','playlist/37i9dQZF1DX4sWSpwq3LiO']];
+let mOpen=0;
+const spId=t=>{const m=/(playlist|album|track|artist|show|episode)[\/:]([A-Za-z0-9]{10,})/.exec(t||'');return m?m[1]+'/'+m[2]:''};
+function togM(){mOpen=!mOpen;music()}
+function setM(id){S.music=id;save();$('#mframe').innerHTML=id?`<iframe src="https://open.spotify.com/embed/${id}?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" style="border-radius:8px;border:0"></iframe>`:'';music()}
+function music(){
+ $('#mbtn').classList.toggle('on',!!S.music);$('#mframe').className=mOpen&&S.music?'':'collapsed';
+ $('#music').innerHTML=mOpen?`<div class="card"><h3>Lernmusik (Spotify)</h3><div class="scroll">${PRE.map(([n,id])=>`<button class="chip ${S.music==id?'on':''}" onclick="setM('${id}')">${n}</button>`).join('')}${S.music?'<button class="chip" onclick="setM(\'\')">Stoppen</button>':''}</div>
+ <div class="row" style="border:0"><input id="sl" class="in" style="margin:0" placeholder="Eigenen Spotify-Link einfügen (Playlist, Album, Song)"><button class="b sm" style="flex:0" onclick="const i=spId($('#sl').value);if(i)setM(i)">Laden</button></div>
+ <p class="mu">Wenn du im Browser bei Spotify angemeldet bist, spielt der Player ganze Songs, sonst nur Ausschnitte. Die Musik läuft weiter, wenn du die Seite wechselst.</p></div>`:''}
+const setDue=c=>{c.due=dk(new Date(Date.now()+[0,1,3,7,14][c.k||0]*864e5))};
+let F=null,cq='',scanR=null;
+async function scan(fl){if(!fl||!fl.length)return;const s=S.subs[S.cur];st('Foto wird gelesen …');
+ try{const bl=await Promise.all([...fl].slice(0,6).map(prep));
+  const r=await ai(`Das Bild zeigt eine Vokabelseite oder Lernseite. Fach: ${s.n}. Lies ALLE Einträge ab, in der Reihenfolge der Seite. ${cardPrompt(s)} Steht auf der Seite eine Überschrift wie "Unit 3" oder ein Kapitel, gib sie als "unit" an. Keine Beispielsätze, keine Lautschrift, keine Seitenzahlen. Antworte nur mit JSON: {"unit":"","karten":[{"f":"","b":""}]}`,bl,1);
+  const k=(Array.isArray(r)?r:r.karten||[]).filter(x=>x&&x.f&&x.b).map(x=>({f:String(x.f).trim(),b:String(x.b).trim(),on:1}));
+  if(!k.length)throw{message:'Ich konnte keine Wörter erkennen. Foto näher und gerade aufnehmen.'};
+  scanR={u:String((!Array.isArray(r)&&r.unit)||unitVal()||''),k};render()}catch(e){st(err(e))}}
+function scanH(){if(!scanR)return'';const R=scanR;
+ return `<div class="card"><h3>Erkannt: ${R.k.length} Karten</h3><p class="mu">Prüfe kurz die Wörter. Fehler kannst du direkt ändern, falsche Einträge abhaken.</p><input class="in" placeholder="Lektion / Unit" value="${esc(R.u)}" oninput="scanR.u=this.value">
+ ${R.k.map((x,i)=>`<div class="row"><input type="checkbox" ${x.on?'checked':''} onchange="scanR.k[${i}].on=this.checked" style="flex:0"><input class="in" style="margin:0" value="${esc(x.f)}" oninput="scanR.k[${i}].f=this.value"><input class="in" style="margin:0" value="${esc(x.b)}" oninput="scanR.k[${i}].b=this.value"></div>`).join('')}
+ <p><button class="b" onclick="addScan()">Ausgewählte hinzufügen</button><button class="b alt" onclick="scanR=null;render()">Verwerfen</button></p></div>`}
+function addScan(){const R=scanR;scanR=null;try{add(R.k.filter(x=>x.on&&x.f.trim()&&x.b.trim()),R.u.trim())}catch(e){render()}}
+
+const applyTheme=()=>{if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);else document.documentElement.removeAttribute('data-theme')};
+function savePref(){S.goal=Math.max(5,parseInt($('#goal').value)||20);S.theme=$('#theme').value;applyTheme();save();st('Gespeichert.')}
+
+const fm=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function beep(){try{const a=new AudioContext(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.25)}catch(e){}}
+function fb(){const b=$('#fbtn');b.textContent=F?(F.w?'Lernen ':'Pause ')+fm(F.end-Date.now()):'Fokus 25';b.classList.toggle('on',!!F)}
+function tickF(){if(!F)return;if(F.end-Date.now()<=0){F.w=!F.w;F.end=Date.now()+(F.w?25:5)*60000;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}beep()}fb()}
+function togF(){if(F){clearInterval(F.t);F=null}else{F={end:Date.now()+25*60000,w:1};F.t=setInterval(tickF,1000)}fb()}
+function dict(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;const r=new R();r.lang=S.subs[S.cur].en&&quiz.dir?'en-GB':'de-DE';r.onresult=e=>{$('#ans').value=e.results[0][0].transcript};try{r.start()}catch(e){}}
+function renS(){const v=prompt('Neuer Name für das Fach',S.subs[S.cur].n);if(v&&v.trim()){S.subs[S.cur].n=v.trim();save();render()}}
+function redo(){quiz.only=quiz.test.wrong.slice();quiz.test=null;quiz.card=null;quiz.state='ask';quiz.ok=quiz.no=0;render()}
+applyTheme();sample=!!(S.cfg&&S.cfg.key);imgOK=true;if(!sample)tab='set';render();setM(S.music||'');
+</script></body></html>
