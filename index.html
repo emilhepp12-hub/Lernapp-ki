@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 #app{max-width:920px;margin:0 auto;padding:0 16px 40px}
-header{display:flex;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--bd);margin-bottom:12px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 0;border-bottom:1px solid var(--bd);margin-bottom:12px}
 .brand{font-size:18px;font-weight:700;letter-spacing:-.2px}.sp{flex:1}
 h3{font-size:12px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);font-weight:600}
 .scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;align-items:center}
@@ -42,7 +42,7 @@ ul{margin:6px 0;padding-left:20px}li{margin:3px 0}
 @keyframes pop{0%{transform:scale(.95)}100%{transform:scale(1)}}.res{animation:pop .25s}
 #sbtn:empty{display:none}.b.on{background:var(--ac2);border-color:var(--ac)}input[type=checkbox]{width:20px;height:20px}.collapsed{height:0;overflow:hidden}#mframe{margin-bottom:12px}
 </style></head><body><div id="app">
-<header><span class="brand">Lernbox</span><span class="sp"></span><button class="b alt sm" id="fbtn" onclick="togF()">Fokus 25</button><button class="b alt sm" id="mbtn" onclick="togM()">Musik</button><span id="sbtn"></span></header><div id="music"></div><div id="mframe" class="collapsed"></div><div id="sess"></div>
+<header><span class="brand">Lernbox</span><span class="sp"></span><button class="b alt sm" id="kbtn" onclick="tab='set';render()">Anmelden</button><button class="b alt sm" id="fbtn" onclick="togF()">Fokus 25</button><button class="b alt sm" id="mbtn" onclick="togM()">Musik</button><span id="sbtn"></span></header><div id="music"></div><div id="mframe" class="collapsed"></div><div id="sess"></div>
 <div class="scroll" id="subs"></div><div id="tabs"></div><div id="main"></div>
 </div>
 <script>
@@ -52,7 +52,11 @@ const md=t=>esc(t).replace(/^#+\s*(.+)$/gm,'<b>$1</b>').replace(/\*\*(.+?)\*\*/g
 let S=null;try{S=JSON.parse(localStorage.getItem('lernbox')||'null')}catch(e){}
 if(!S||!S.subs)S={cur:0,subs:[{n:'Englisch',e:'',en:1,cards:[]},{n:'Mathe',e:'',cards:[]}]};
 S.stats=S.stats||{};S.goal=S.goal||20;S.reps=S.reps||[];if(S.last)delete S.last.wait;
-const save=()=>{try{localStorage.setItem('lernbox',JSON.stringify(S))}catch(e){}};
+const store=()=>{try{localStorage.setItem('lernbox',JSON.stringify(S))}catch(e){}};
+let K=null;try{K=JSON.parse(localStorage.getItem('lernbox_konto')||'null')}catch(e){}
+const saveK=()=>{try{K?localStorage.setItem('lernbox_konto',JSON.stringify(K)):localStorage.removeItem('lernbox_konto')}catch(e){}};
+let pushT,edits=0,syncing=null,syncMsg='';
+const save=()=>{store();if(K){edits++;K.dirty=1;saveK();clearTimeout(pushT);pushT=setTimeout(sync,1500)}};
 const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>dk(new Date());
 let tab='home',sample=null,imgOK=false,adding=0,confirmDel=0,pend=[],chats=S.chats||(S.chats={});
 let quiz={dir:0,mode:'type',unit:'',weak:0,card:null,state:'ask',ok:0,no:0,test:null};
@@ -64,33 +68,75 @@ const err=e=>e&&e.code=='not_granted'?'Ohne Erlaubnis geht die KI nicht.':e&&e.c
 const DM={anthropic:'claude-sonnet-5-5',openai:'gpt-4o-mini',gemini:'gemini-3.8-flash'};
 const b64=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(bl)});
 function pj(t){t=t.replace(/```json|```/g,'');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));return JSON.parse(t.slice(a,b+1))}
-async function ai(p,imgs,json,onText){
- const c=Object.assign({},S.cfg,{prov:'gemini'});if(!c.key)throw{message:'Trage zuerst unter  deinen Gemini-Schlüssel ein.'};
- const im=await Promise.all((imgs||[]).map(b64)),m=c.model||DM[c.prov];let url,h={'content-type':'application/json'},body,get;
+async function ai(p,imgs,json,onText,fast){
+ const c=Object.assign({},S.cfg,{prov:'gemini'});if(!c.key)throw{message:'Trage zuerst unter Einstellungen deinen Gemini-Schlüssel ein.'};
+ const im=await Promise.all((imgs||[]).map(b64)),m=c.model||(fast?'gemini-3.5-flash-lite':DM[c.prov]);let url,h={'content-type':'application/json'},body,get;
  if(c.prov=='openai'){url='https://api.openai.com/v1/chat/completions';h.authorization='Bearer '+c.key;
   body={model:m,messages:[{role:'user',content:[...im.map(d=>({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+d}})),{type:'text',text:p}]}]};get=j=>j.choices[0].message.content}
  else if(c.prov=='gemini'){url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(c.key)}`;
-  body={contents:[{parts:[...im.map(d=>({inline_data:{mime_type:'image/jpeg',data:d}})),{text:p}]}]};get=j=>j.candidates[0].content.parts.map(x=>x.text||'').join('')}
+  body={contents:[{parts:[...im.map(d=>({inline_data:{mime_type:'image/jpeg',data:d}})),{text:p}]}]};if(fast){body.generationConfig={responseMimeType:'application/json'};if(!c.model)body.generationConfig.thinkingConfig={thinkingLevel:'minimal'}}get=j=>j.candidates[0].content.parts.map(x=>x.text||'').join('')}
  else{url='https://api.anthropic.com/v1/messages';h['x-api-key']=c.key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';
   body={model:m,max_tokens:3000,messages:[{role:'user',content:[...im.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}})),{type:'text',text:p}]}]};get=j=>j.content.map(x=>x.text||'').join('')}
- let res,j,u=url;for(let k=0;k<3;k++){if(k==2&&!c.model)u=url.replace(m,'gemini-3.5-flash-lite');try{res=await fetch(u,{method:'POST',headers:h,body:JSON.stringify(body)});j=await res.json()}catch(e){throw{message:'Keine Verbindung zur KI. Internet prüfen.'}}if(res.status!=503&&res.status!=500)break;await new Promise(r=>setTimeout(r,1500*(k+1)))}
+ let res,j,u=url;for(let k=0;k<3;k++){if(k==2&&!c.model)u=url.replace(m,fast?DM.gemini:'gemini-3.5-flash-lite');if(fast&&k==2)delete body.generationConfig.thinkingConfig;try{res=await fetch(u,{method:'POST',headers:h,body:JSON.stringify(body)});j=await res.json()}catch(e){throw{message:'Keine Verbindung zur KI. Internet prüfen.'}}if(fast&&(res.status==400||res.status==404)&&k<2&&!/api.?key/i.test(JSON.stringify(j.error||{}))){delete body.generationConfig.thinkingConfig;if(res.status==404&&!c.model)u=url.replace(m,DM.gemini);continue}if(res.status!=503&&res.status!=500)break;await new Promise(r=>setTimeout(r,1500*(k+1)))}
  if(res.status==429)throw{message:'Zu viele Anfragen (Gratis-Limit) – kurz warten und nochmal versuchen.'};if(res.status==404)throw{message:'Das Modell gibt es nicht (mehr). Trage unter Einstellungen ein anderes ein, z. B. gemini-3.5-flash-lite.'};if(res.status==400||res.status==403){if(/API_KEY|api key/i.test(JSON.stringify(j.error||{})))throw{message:'Der API-Schlüssel wird nicht akzeptiert. Prüfe ihn unter Einstellungen.'}}if(res.status==503)throw{message:'Die KI ist gerade überlastet. Bitte gleich nochmal versuchen.'};if(!res.ok)throw{message:'KI-Fehler '+res.status+': '+((j.error&&(j.error.message||j.error))||'')};
  let text;try{text=get(j)}catch(e){throw{message:'Keine Antwort von der KI (evtl. blockiert). Nochmal versuchen.'}}if(onText)onText({text});return json?pj(text):{text};
 }
+const fresh=()=>({cur:0,subs:[{n:'Englisch',e:'',en:1,cards:[]},{n:'Französisch',e:'',cards:[]},{n:'Mathe',e:'',cards:[]}],stats:{},goal:20,reps:[]});
+async function call(path,method,body){
+ let r,j;try{r=await fetch('/api/'+path,{method,headers:Object.assign({'content-type':'application/json'},K?{authorization:'Bearer '+K.token}:{}),body:body&&JSON.stringify(body)});j=await r.json()}catch(e){throw{message:'Speicher-Server nicht erreichbar.'}}
+ if(!r.ok)throw{status:r.status,message:j.error};return j}
+function use(d){const cfg=S.cfg;S=Object.assign(fresh(),d);S.cfg=cfg;if(!S.subs[S.cur])S.cur=0;chats=S.chats||(S.chats={});quiz={dir:0,mode:quiz.mode,unit:'',weak:0,card:null,state:'ask',ok:0,no:0,test:null};scanR=null;ed=-1;store();applyTheme();render()}
+const upload=()=>{const d=Object.assign({},S);delete d.cfg;return d};
+function sync(){return syncing||(syncing=doSync().finally(()=>syncing=null))}
+async function doSync(){
+ if(!K)return;const me=K;
+ try{
+  const r=await call('data','GET');if(K!==me)return;
+  if(r.v>K.v&&r.data&&(!K.dirty||confirm('Auf einem anderen Gerät wurde auch gelernt.\n\nOK = Stand vom anderen Gerät laden\nAbbrechen = Stand von diesem Gerät behalten'))){K.v=r.v;K.dirty=0;saveK();use(r.data)}
+  else{K.v=r.v;if(K.dirty||!r.data){const n=edits,p=await call('data','PUT',{v:K.v,data:upload()});if(K!==me)return;K.v=p.v;K.dirty=edits!=n?1:0;saveK();if(K.dirty)pushT=setTimeout(sync,1500)}}
+  syncMsg='✓ Alles gespeichert.';
+ }catch(e){if(e.status==401&&K===me){K=null;saveK();render()}syncMsg='Noch nicht online gespeichert: '+e.message}
+ const el=$('#sy');if(el)el.textContent=syncMsg;
+}
+async function auth(mode){
+ const name=$('#un').value.trim().toLowerCase(),pw=$('#pw').value,say=m=>$('#ast').textContent=m;
+ if(name.length<3||pw.length<6)return say('Name mindestens 3, Passwort mindestens 6 Zeichen.');
+ if(mode=='login'&&S.subs.some(x=>x.cards.length)&&!confirm('Die Karten, die jetzt ohne Konto auf diesem Gerät sind, werden durch die aus deinem Konto ersetzt. Weiter?'))return;
+ say('Einen Moment …');
+ try{
+  const enc=new TextEncoder(),key=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const hash=[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('lernbox:'+name),iterations:200000},key,256))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  const r=await call(mode,'POST',{name,pw:hash});
+  K={name:r.name,token:r.token,v:0,dirty:0};saveK();
+  try{const k=localStorage.getItem('lernbox_key_'+K.name);if(k&&!(S.cfg&&S.cfg.key)){S.cfg=JSON.parse(k);sample=true;store()}}catch(e){}
+  await sync();render();
+ }catch(e){say(e.message||'Das hat nicht geklappt.')}
+}
+async function logout(){
+ await sync();
+ if(K&&K.dirty&&!confirm('Die letzten Änderungen sind noch nicht online gespeichert und gehen verloren. Trotzdem abmelden?'))return;
+ try{if(S.cfg)localStorage.setItem('lernbox_key_'+K.name,JSON.stringify(S.cfg))}catch(e){}
+ try{await call('logout','POST',{})}catch(e){}
+ clearTimeout(pushT);K=null;saveK();S.cfg=undefined;sample=false;use(fresh());
+}
+const accH=()=>K?`<div class="card"><h3>Dein Konto</h3><p>Angemeldet als <b>${esc(K.name)}</b></p><p class="mu" id="sy">${esc(syncMsg)}</p><button class="b alt" onclick="logout()">Abmelden</button></div>`
+:`<div class="card"><h3>Konto</h3><p class="mu">Mit Konto sind deine Karten und Fortschritte gespeichert, auch auf anderen Geräten. Keine E-Mail nötig. Passwort gut merken, es lässt sich nicht zurücksetzen.</p><input id="un" class="in" placeholder="Benutzername" autocomplete="username" autocapitalize="none"><input id="pw" type="password" class="in" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="current-password" onkeydown="if(event.key=='Enter')auth('login')"><button class="b" onclick="auth('register')">Neues Konto erstellen</button><button class="b alt" onclick="auth('login')">Anmelden</button><div id="ast" class="mu"></div></div>`;
+const KEYLINK='<p class="mu">Hast du keinen API-Schlüssel? <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--ac)">Hier bei Google kostenlos erstellen ↗</a></p>';
 function provCh(){const p='gemini';$('#model').placeholder=DM[p];$('#mh').textContent='Modell leer lassen = '+DM[p]+'. Schlüssel gibt es bei '+({anthropic:'console.anthropic.com',openai:'platform.openai.com',gemini:'aistudio.google.com'})[p]+'.'}
 function vSet(){const c=S.cfg||{prov:'anthropic'};
- $('#main').innerHTML=`<div class="card"><h3>KI-Verbindung</h3><p class="mu">Dein Schlüssel bleibt nur in diesem Browser und geht nur an den Anbieter. Setz beim Anbieter ein Ausgabenlimit.</p>
+ $('#main').innerHTML=`${accH()}<div class="card"><h3>KI-Verbindung</h3><p class="mu">Dein Schlüssel bleibt nur in diesem Browser und geht nur an den Anbieter. Setz beim Anbieter ein Ausgabenlimit.</p>
  <p class="mu">Anbieter: <b>Gemini (Google)</b> · Schlüssel kostenlos erstellen auf aistudio.google.com → „Get API key“.</p>
  <input id="key" type="password" class="in" placeholder="API-Schlüssel" value="${esc(c.key||'')}" autocomplete="off">
+ ${KEYLINK}
  <input id="model" class="in" placeholder="Modell" value="${esc(c.model||'')}"><p class="mu" id="mh"></p>
  <button class="b" onclick="saveCfg()">Speichern</button><button class="b alt" onclick="testCfg()">Testen</button><div id="st" class="mu"></div></div>
  <div class="card"><h3>Darstellung und Ziel</h3><label class="mu">Tagesziel (Karten pro Tag)</label><input id="goal" type="number" min="5" max="500" class="in" value="${S.goal}"><label class="mu">Design</label><select id="theme" class="in"><option value="">Automatisch</option><option value="light" ${S.theme=='light'?'selected':''}>Hell</option><option value="dark" ${S.theme=='dark'?'selected':''}>Dunkel</option></select><button class="b" onclick="savePref()">Speichern</button></div>
- <div class="card"><h3>Daten sichern</h3><p class="mu">Deine Karten und Berichte liegen nur in diesem Browser. Sichere sie ab und zu.</p><button class="b alt" onclick="exportD()"> Sichern</button><label class="b alt"> Laden<input type="file" accept=".json" hidden onchange="importD(this.files[0])"></label></div>`;provCh()}
+ <div class="card"><h3>Daten sichern</h3><p class="mu">Zusätzlich zum Konto kannst du deine Daten als Datei sichern.</p><button class="b alt" onclick="exportD()"> Sichern</button><label class="b alt"> Laden<input type="file" accept=".json" hidden onchange="importD(this.files[0])"></label></div>`;provCh()}
 function saveCfg(){S.cfg={prov:'gemini',key:$('#key').value.trim(),model:$('#model').value.trim()};sample=!!S.cfg.key;save();st('Gespeichert.')}
 async function testCfg(){saveCfg();st('Teste …');try{await ai('Antworte nur mit dem Wort: ok');st('✓ Verbindung klappt.')}catch(e){st(err(e))}}
 function exportD(){const d=JSON.parse(JSON.stringify(S));if(d.cfg)delete d.cfg.key;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='lernbox-sicherung.json';a.click()}
 async function importD(f){if(!f)return;try{const d=JSON.parse(await f.text());if(!d.subs)throw 0;d.cfg=S.cfg;S=d;chats=S.chats||(S.chats={});save();render();st('Geladen.')}catch(e){st('Datei passt nicht.')}}
-async function prep(f){const b=await createImageBitmap(f);const k=Math.min(1,1600/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+async function prep(f){const b=await createImageBitmap(f);const k=Math.min(1,1400/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.78))}
 function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';speechSynthesis.speak(u)}catch(e){}}
 const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 
@@ -98,7 +144,7 @@ function render(){
  $('#subs').innerHTML=S.subs.map((x,i)=>`<button class="chip ${i==S.cur?'on':''}" onclick="selS(${i})">${esc(x.n)}</button>`).join('')+
  (adding?`<input id="ns" class="in" style="width:150px;margin:0" placeholder="Fachname" onkeydown="if(event.key=='Enter')addS()"><button class="b" style="margin:0" onclick="addS()">OK</button>`:`<button class="chip" onclick="adding=1;render();$('#ns').focus()">＋ Fach</button>`);
  $('#tabs').innerHTML=[['home','Übersicht'],['cards','Karten'],['quiz','Üben'],['help','Helfer'],['plan','Plan'],['rep','Bericht'],['set','Einstellungen']].map(([k,l])=>`<button class="tab ${tab==k?'on':''}" onclick="tab='${k}';render()">${l}</button>`).join('');
- ({home:vHome,cards:vCards,quiz:vQuiz,help:vHelp,plan:vPlan,rep:vRep,set:vSet})[tab](S.subs[S.cur]);hdr();
+ ({home:vHome,cards:vCards,quiz:vQuiz,help:vHelp,plan:vPlan,rep:vRep,set:vSet})[tab](S.subs[S.cur]);hdr();$('#kbtn').textContent=K?K.name:'Anmelden';
 }
 function selS(i){S.cur=i;confirmDel=0;quiz={dir:0,mode:quiz.mode,unit:'',weak:0,card:null,state:'ask',ok:0,no:0,test:null};save();render()}
 function addS(){const v=$('#ns').value.trim();adding=0;if(v){S.subs.push({n:v,e:'',en:/engl/i.test(v)?1:0,cards:[]});selS(S.subs.length-1);return}render()}
@@ -201,7 +247,7 @@ function vHelp(s){
  const c=chats[S.cur]||(chats[S.cur]={m:[],mode:'check'});
  $('#main').innerHTML=`<div class="card"><div class="scroll">${[['check',' Korrigieren'],['explain',' Erklären'],['practice',' Übungsaufgabe'],['quiz',' Abfragen']].map(([k,l])=>`<button class="chip ${c.mode==k?'on':''}" onclick="chats[S.cur].mode='${k}';render()">${l}</button>`).join('')}</div><div id="msgs"></div>
  ${sample?`<textarea id="msg" rows="2" class="in" placeholder="Deine Aufgabe, Lösung oder Frage …"></textarea><div class="row" style="border:0">${imgOK?`<label class="b alt"> Foto<input type="file" accept="image/*" multiple hidden onchange="attach(this.files)"></label><span id="att" class="mu"></span>`:''}<button class="b" id="send" onclick="send()">Senden</button></div>
- <div><button class="chip" onclick="chatToCards()">→ Karteikarten daraus machen</button> <button class="chip" onclick="chats[S.cur].m=[];render()">Neues Gespräch</button></div><div id="st" class="mu"></div>`:'<p class="mu">Der Lernhelfer braucht einen API-Schlüssel – trage ihn unter  ein.</p>'}</div>`;
+ <div><button class="chip" onclick="chatToCards()">→ Karteikarten daraus machen</button> <button class="chip" onclick="chats[S.cur].m=[];render()">Neues Gespräch</button></div><div id="st" class="mu"></div>`:'<p class="mu">Der Lernhelfer braucht einen API-Schlüssel – trage ihn unter Einstellungen ein.</p>'}</div>`;
  msgs();
 }
 function msgs(){
@@ -275,7 +321,7 @@ function vHome(){
  S.tests=S.tests||[];const up=S.tests.filter(t=>dleft(t.d)>=0).sort((a,b)=>a.d<b.d?-1:1).slice(0,3),todo=[];
  S.tests.forEach(t=>(t.plan||[]).forEach(x=>{if(x.d==today()&&!x.ok)todo.push(t.sub+': '+x.a)}));
  const stp=[[!!(S.cfg&&S.cfg.key),'Gemini-Schlüssel eintragen','set'],[all>0,'Karten anlegen: Foto, Text oder Beschreibung','cards'],[td>0||S.reps.length>0,'Erste Abfrage machen','quiz']];
- const ob=stp.every(x=>x[0])?'':`<div class="card"><h3>Erste Schritte</h3>${stp.map((x,i)=>`<div class="row clk" onclick="tab='${x[2]}';render()"><span>${i+1}. ${x[1]}</span><span class="mu" style="text-align:right;flex:0">${x[0]?'erledigt':'offen'}</span></div>`).join('')}</div>`;
+ const ob=stp.every(x=>x[0])?'':`<div class="card"><h3>Erste Schritte</h3>${stp.map((x,i)=>`<div class="row clk" onclick="tab='${x[2]}';render()"><span>${i+1}. ${x[1]}</span><span class="mu" style="text-align:right;flex:0">${x[0]?'erledigt':'offen'}</span></div>`).join('')}${stp[0][0]?'':KEYLINK}</div>`;
  $('#main').innerHTML=`${ob}<div class="grid">
  <div class="stat"><span class="lbl">Heute geübt</span><b>${td}<small> / ${S.goal}</small></b><div class="bar"><i style="width:${Math.min(100,td/S.goal*100)}%"></i></div></div>
  <div class="stat"><span class="lbl">Heute fällig</span><b>${du}<small> Karten</small></b></div>
@@ -300,10 +346,12 @@ const setDue=c=>{c.due=dk(new Date(Date.now()+[0,1,3,7,14][c.k||0]*864e5))};
 let F=null,cq='',scanR=null;
 async function scan(fl){if(!fl||!fl.length)return;const s=S.subs[S.cur];st('Foto wird gelesen …');
  try{const bl=await Promise.all([...fl].slice(0,6).map(prep));
-  const r=await ai(`Das Bild zeigt eine Vokabelseite oder Lernseite. Fach: ${s.n}. Lies ALLE Einträge ab, in der Reihenfolge der Seite. ${cardPrompt(s)} Steht auf der Seite eine Überschrift wie "Unit 3" oder ein Kapitel, gib sie als "unit" an. Keine Beispielsätze, keine Lautschrift, keine Seitenzahlen. Antworte nur mit JSON: {"unit":"","karten":[{"f":"","b":""}]}`,bl,1);
-  const k=(Array.isArray(r)?r:r.karten||[]).filter(x=>x&&x.f&&x.b).map(x=>({f:String(x.f).trim(),b:String(x.b).trim(),on:1}));
+  let done=0;const res=await Promise.allSettled(bl.map(async img=>{const r=await ai(`Das Bild zeigt eine Vokabelseite oder Lernseite. Fach: ${s.n}. Lies ALLE Einträge ab, in der Reihenfolge der Seite. ${cardPrompt(s)} Steht auf der Seite eine Überschrift wie "Unit 3" oder ein Kapitel, gib sie als "unit" an. Keine Beispielsätze, keine Lautschrift, keine Seitenzahlen. Antworte nur mit JSON: {"unit":"","karten":[{"f":"","b":""}]}`,[img],1,null,true);st(`${++done} von ${bl.length} Seiten gelesen …`);return r}));
+  const ok=res.filter(x=>x.status=='fulfilled').map(x=>x.value);if(!ok.length)throw res[0].reason;
+  const failed=res.length-ok.length,r={unit:(ok.find(x=>x&&x.unit)||{}).unit};
+  const k=ok.flatMap(x=>Array.isArray(x)?x:x.karten||[]).filter(x=>x&&x.f&&x.b).map(x=>({f:String(x.f).trim(),b:String(x.b).trim(),on:1}));
   if(!k.length)throw{message:'Ich konnte keine Wörter erkennen. Foto näher und gerade aufnehmen.'};
-  scanR={u:String((!Array.isArray(r)&&r.unit)||unitVal()||''),k};render()}catch(e){st(err(e))}}
+  scanR={u:String((!Array.isArray(r)&&r.unit)||unitVal()||''),k};render();if(failed)st(failed+' Seite(n) konnten nicht gelesen werden. Bitte nochmal scannen.')}catch(e){st(err(e))}}
 function scanH(){if(!scanR)return'';const R=scanR;
  return `<div class="card"><h3>Erkannt: ${R.k.length} Karten</h3><p class="mu">Prüfe kurz die Wörter. Fehler kannst du direkt ändern, falsche Einträge abhaken.</p><input class="in" placeholder="Lektion / Unit" value="${esc(R.u)}" oninput="scanR.u=this.value">
  ${R.k.map((x,i)=>`<div class="row"><input type="checkbox" ${x.on?'checked':''} onchange="scanR.k[${i}].on=this.checked" style="flex:0"><input class="in" style="margin:0" value="${esc(x.f)}" oninput="scanR.k[${i}].f=this.value"><input class="in" style="margin:0" value="${esc(x.b)}" oninput="scanR.k[${i}].b=this.value"></div>`).join('')}
@@ -321,5 +369,6 @@ function togF(){if(F){clearInterval(F.t);F=null}else{F={end:Date.now()+25*60000,
 function dict(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return;const r=new R();r.lang=S.subs[S.cur].en&&quiz.dir?'en-GB':'de-DE';r.onresult=e=>{$('#ans').value=e.results[0][0].transcript};try{r.start()}catch(e){}}
 function renS(){const v=prompt('Neuer Name für das Fach',S.subs[S.cur].n);if(v&&v.trim()){S.subs[S.cur].n=v.trim();save();render()}}
 function redo(){quiz.only=quiz.test.wrong.slice();quiz.test=null;quiz.card=null;quiz.state='ask';quiz.ok=quiz.no=0;render()}
-applyTheme();sample=!!(S.cfg&&S.cfg.key);imgOK=true;if(!sample)tab='set';render();setM(S.music||'');
+applyTheme();sample=!!(S.cfg&&S.cfg.key);imgOK=true;if(!sample)tab='set';render();setM(S.music||'');sync();
+document.addEventListener('visibilitychange',()=>sync());addEventListener('online',()=>sync());
 </script></body></html>
