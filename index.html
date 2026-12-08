@@ -130,7 +130,7 @@ function vSet(){const c=S.cfg||{prov:'anthropic'};
  ${KEYLINK}
  <input id="model" class="in" placeholder="Modell" value="${esc(c.model||'')}"><p class="mu" id="mh"></p>
  <button class="b" onclick="saveCfg()">Speichern</button><button class="b alt" onclick="testCfg()">Testen</button><div id="st" class="mu"></div></div>
- <div class="card"><h3>Darstellung und Ziel</h3><label class="mu">Tagesziel (Karten pro Tag)</label><input id="goal" type="number" min="5" max="500" class="in" value="${S.goal}"><label class="mu">Design</label><select id="theme" class="in"><option value="">Automatisch</option><option value="light" ${S.theme=='light'?'selected':''}>Hell</option><option value="dark" ${S.theme=='dark'?'selected':''}>Dunkel</option></select><button class="b" onclick="savePref()">Speichern</button></div>
+ <div class="card"><h3>Darstellung und Ziel</h3><label class="mu">Tagesziel (Karten pro Tag)</label><input id="goal" type="number" min="5" max="500" class="in" value="${S.goal}"><label class="mu">Design</label><select id="theme" class="in"><option value="">Automatisch</option><option value="light" ${S.theme=='light'?'selected':''}>Hell</option><option value="dark" ${S.theme=='dark'?'selected':''}>Dunkel</option></select><button class="b" onclick="savePref()">Speichern</button><hr><label class="mu" for="col">Farbe der App</label><br><input id="col" type="color" value="${esc(S.color||'#1f4fd1')}" oninput="setColor(this.value)" style="width:64px;height:40px;border:0;padding:0;background:none;cursor:pointer;vertical-align:middle"> <button class="b alt" onclick="setColor('')">Wieder Blau</button></div>
  <div class="card"><h3>Daten sichern</h3><p class="mu">Zusätzlich zum Konto kannst du deine Daten als Datei sichern.</p><button class="b alt" onclick="exportD()"> Sichern</button><label class="b alt"> Laden<input type="file" accept=".json" hidden onchange="importD(this.files[0])"></label></div>`;provCh()}
 function saveCfg(){S.cfg={prov:'gemini',key:$('#key').value.trim(),model:$('#model').value.trim()};sample=!!S.cfg.key;save();st('Gespeichert.')}
 async function testCfg(){saveCfg();st('Teste …');try{await ai('Antworte nur mit dem Wort: ok');st('✓ Verbindung klappt.')}catch(e){st(err(e))}}
@@ -358,7 +358,11 @@ function scanH(){if(!scanR)return'';const R=scanR;
  <p><button class="b" onclick="addScan()">Ausgewählte hinzufügen</button><button class="b alt" onclick="scanR=null;render()">Verwerfen</button></p></div>`}
 function addScan(){const R=scanR;scanR=null;try{add(R.k.filter(x=>x.on&&x.f.trim()&&x.b.trim()),R.u.trim())}catch(e){render()}}
 
-const applyTheme=()=>{if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);else document.documentElement.removeAttribute('data-theme')};
+function setColor(c){S.color=c;applyTheme();save();if(!c)$('#col').value='#1f4fd1'}
+const applyTheme=()=>{const y=document.documentElement.style;
+ if(/^#[0-9a-f]{6}$/i.test(S.color||'')){const[r,g,b]=[1,3,5].map(i=>parseInt(S.color.slice(i,i+2),16));y.setProperty('--ac',S.color);y.setProperty('--onac',r*.299+g*.587+b*.114>150?'#000':'#fff');y.setProperty('--ac2',`color-mix(in srgb,${S.color} 18%,var(--sf))`)}
+ else['--ac','--onac','--ac2'].forEach(p=>y.removeProperty(p));
+if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);else document.documentElement.removeAttribute('data-theme')};
 function savePref(){S.goal=Math.max(5,parseInt($('#goal').value)||20);S.theme=$('#theme').value;applyTheme();save();st('Gespeichert.')}
 
 const fm=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
