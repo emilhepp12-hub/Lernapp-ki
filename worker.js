@@ -4,7 +4,8 @@ const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new T
 let ready;
 const init=db=>ready||(ready=db.batch([
  db.prepare('CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,salt TEXT,hash TEXT,data TEXT,v INTEGER DEFAULT 0,fails INTEGER DEFAULT 0,until INTEGER DEFAULT 0)'),
- db.prepare('CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,name TEXT)')]).catch(e=>{ready=null;throw e}));
+ db.prepare('CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,name TEXT)'),
+ db.prepare('CREATE TABLE IF NOT EXISTS shares(code TEXT PRIMARY KEY,name TEXT,data TEXT,d INTEGER)')]).catch(e=>{ready=null;throw e}));
 
 export async function api(req,env){
  const db=env.DB,path=new URL(req.url).pathname;
@@ -33,6 +34,8 @@ export async function api(req,env){
   return J({name,token:await session(name)});
  }
 
+ if(path=='/api/share'&&req.method=='GET'){const r=await db.prepare('SELECT data FROM shares WHERE code=?').bind(new URL(req.url).searchParams.get('code')||'').first();return r?J(JSON.parse(r.data)):J({error:'Diesen Code gibt es nicht.'},404)}
+
  const th=await sha((req.headers.get('authorization')||'').replace('Bearer ',''));
  const s=await db.prepare('SELECT name FROM sessions WHERE token=?').bind(th).first();
  if(!s)return J({error:'Bitte neu anmelden.'},401);
@@ -43,6 +46,23 @@ export async function api(req,env){
   delete b.data.cfg;
   const r=await db.prepare('UPDATE users SET data=?,v=v+1 WHERE name=? AND v=?').bind(JSON.stringify(b.data),s.name,Number(b.v)||0).run();
   return r.meta.changes?J({v:(Number(b.v)||0)+1}):J({error:'Konflikt'},409);
+ }
+ if(path=='/api/share'&&req.method=='POST'){
+  if(!b.set||!Array.isArray(b.set.cards))return J({error:'Ungültige Daten.'},400);
+  const code=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
+  await db.prepare('INSERT INTO shares VALUES(?,?,?,?)').bind(code,s.name,JSON.stringify(b.set),Date.now()).run();
+  await db.prepare('DELETE FROM shares WHERE name=? AND code NOT IN (SELECT code FROM shares WHERE name=? ORDER BY d DESC LIMIT 30)').bind(s.name,s.name).run();
+  return J({code});
+ }
+ if(req.method=='POST'&&(path=='/api/password'||path=='/api/delete')){
+  const u=await db.prepare('SELECT salt,hash FROM users WHERE name=?').bind(s.name).first();
+  if(await sha(u.salt+b.old)!=u.hash)return J({error:'Das Passwort ist falsch.'},403);
+  if(path=='/api/password'){
+   if(!/^[0-9a-f]{64}$/.test(b.pw||''))return J({error:'Ungültiges Passwort.'},400);
+   await db.prepare('UPDATE users SET hash=? WHERE name=?').bind(await sha(u.salt+b.pw),s.name).run();
+   await db.prepare('DELETE FROM sessions WHERE name=? AND token!=?').bind(s.name,th).run();
+  }else for(const t of['shares','sessions','users'])await db.prepare('DELETE FROM '+t+' WHERE name=?').bind(s.name).run();
+  return J({});
  }
  return J({error:'Nicht gefunden.'},404);
 }
