@@ -32,6 +32,7 @@ h3{font-size:12px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;
 .row span:first-child{font-weight:500}.row span{flex:1}.clk{cursor:pointer}
 .x{border:0;background:none;color:var(--mu);font:inherit;font-size:14px;cursor:pointer;flex:0;white-space:nowrap;padding:4px 6px}
 .big{font-size:30px;font-weight:600;text-align:center;padding:24px 8px}.big.sm{font-size:22px;padding:10px}
+.pic{background:#fff;border-radius:14px;margin:8px auto;max-width:220px;padding:8px;text-align:center}.pi{width:100%;height:auto;display:block}.pe{font-size:64px;line-height:1.2}
 .res{text-align:center;font-weight:600;font-size:18px}.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
 .bub{padding:10px 14px;border-radius:8px;margin:8px 0;max-width:92%;overflow-wrap:anywhere}
 .bub.u{background:var(--ac2);margin-left:auto}.bub.a{background:var(--bg);border:1px solid var(--bd)}
@@ -73,16 +74,17 @@ const err=e=>e&&e.code=='not_granted'?'Ohne Erlaubnis geht die KI nicht.':e&&e.c
 const DM={anthropic:'claude-sonnet-5-5',openai:'gpt-4o-mini',gemini:'gemini-3.8-flash'};
 const b64=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(bl)});
 function pj(t){t=t.replace(/```json|```/g,'');const a=t.search(/[\[{]/),b=Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'));return JSON.parse(t.slice(a,b+1))}
-async function ai(p,imgs,json,onText,fast){
+let noThink=0;
+async function ai(p,imgs,json,onText,fast,max){
  const c=Object.assign({},S.cfg,{prov:'gemini'});if(!c.key)throw{message:'Trage zuerst unter Einstellungen deinen Gemini-Schlüssel ein.'};
  const im=await Promise.all((imgs||[]).map(b64)),m=c.model||(fast?'gemini-3.5-flash-lite':DM[c.prov]);let url,h={'content-type':'application/json'},body,get;
  if(c.prov=='openai'){url='https://api.openai.com/v1/chat/completions';h.authorization='Bearer '+c.key;
   body={model:m,messages:[{role:'user',content:[...im.map(d=>({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+d}})),{type:'text',text:p}]}]};get=j=>j.choices[0].message.content}
  else if(c.prov=='gemini'){url=`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(c.key)}`;
-  body={contents:[{parts:[...im.map((d,i)=>({inline_data:{mime_type:imgs[i].type||'image/jpeg',data:d}})),{text:p}]}]};if(fast){body.generationConfig={responseMimeType:'application/json'};if(!c.model)body.generationConfig.thinkingConfig={thinkingLevel:'minimal'}}get=j=>j.candidates[0].content.parts.map(x=>x.text||'').join('')}
+  body={contents:[{parts:[...im.map((d,i)=>({inline_data:{mime_type:imgs[i].type||'image/jpeg',data:d}})),{text:p}]}]};if(fast){body.generationConfig={responseMimeType:'application/json'};if(!c.model&&!noThink)body.generationConfig.thinkingConfig={thinkingLevel:'minimal'};if(max)body.generationConfig.maxOutputTokens=max}get=j=>j.candidates[0].content.parts.map(x=>x.text||'').join('')}
  else{url='https://api.anthropic.com/v1/messages';h['x-api-key']=c.key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';
   body={model:m,max_tokens:3000,messages:[{role:'user',content:[...im.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}})),{type:'text',text:p}]}]};get=j=>j.content.map(x=>x.text||'').join('')}
- let res,j,u=url;for(let k=0;k<3;k++){if(k==2&&!c.model)u=url.replace(m,fast?DM.gemini:'gemini-3.5-flash-lite');if(fast&&k==2)delete body.generationConfig.thinkingConfig;try{res=await fetch(u,{method:'POST',headers:h,body:JSON.stringify(body)});j=await res.json()}catch(e){throw{message:'Keine Verbindung zur KI. Internet prüfen.'}}if(fast&&(res.status==400||res.status==404)&&k<2&&!/api.?key/i.test(JSON.stringify(j.error||{}))){delete body.generationConfig.thinkingConfig;if(res.status==404&&!c.model)u=url.replace(m,DM.gemini);continue}if(res.status!=503&&res.status!=500)break;await new Promise(r=>setTimeout(r,1500*(k+1)))}
+ let res,j,u=url;for(let k=0;k<3;k++){if(k==2&&!c.model)u=url.replace(m,fast?DM.gemini:'gemini-3.5-flash-lite');if(fast&&k==2)delete body.generationConfig.thinkingConfig;try{res=await fetch(u,{method:'POST',headers:h,body:JSON.stringify(body),signal:fast&&window.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(20000):undefined});j=await res.json()}catch(e){throw{message:'Keine Verbindung zur KI. Internet prüfen.'}}if(fast&&(res.status==400||res.status==404)&&k<2&&!/api.?key/i.test(JSON.stringify(j.error||{}))){noThink=1;delete body.generationConfig.thinkingConfig;if(res.status==404&&!c.model)u=url.replace(m,DM.gemini);continue}if(res.status!=503&&res.status!=500)break;await new Promise(r=>setTimeout(r,700*(k+1)))}
  if(res.status==429)throw{message:'Zu viele Anfragen (Gratis-Limit) – kurz warten und nochmal versuchen.'};if(res.status==404)throw{message:'Das Modell gibt es nicht (mehr). Trage unter Einstellungen ein anderes ein, z. B. gemini-3.5-flash-lite.'};if(res.status==400||res.status==403){if(/API_KEY|api key/i.test(JSON.stringify(j.error||{})))throw{message:'Der API-Schlüssel wird nicht akzeptiert. Prüfe ihn unter Einstellungen.'}}if(res.status==503)throw{message:'Die KI ist gerade überlastet. Bitte gleich nochmal versuchen.'};if(!res.ok)throw{message:'KI-Fehler '+res.status+': '+((j.error&&(j.error.message||j.error))||'')};
  let text;try{text=get(j)}catch(e){throw{message:'Keine Antwort von der KI (evtl. blockiert). Nochmal versuchen.'}}if(onText)onText({text});return json?pj(text):{text};
 }
@@ -217,14 +219,14 @@ function vQuiz(s){
  if(q.test&&q.test.done){const t=q.test,p=Math.round(t.ok/t.total*100);
   $('#main').innerHTML=top+`<div class="card"><div class="big">Note ${note(p)}</div><p style="text-align:center">${t.ok} von ${t.total} richtig (${p} %)</p><p style="text-align:center"><button class="b" onclick="startTest()">Neuer Test</button><button class="b alt" onclick="setQ('mode',quiz.mode)">Zurück</button></p>${(t.wrong||[]).length?`<h3>Das war falsch</h3>${t.wrong.map(c=>`<div class="row"><span>${esc(c.f)}</span><span class="mu">${esc(c.b)}</span></div>`).join('')}<p style="text-align:center"><button class="b" onclick="redo()">Fehler nochmal üben</button></p>`:''}</div>`;return}
  if(!q.card||!P.includes(q.card)){q.card=pick(q.test?P.filter(c=>!q.test.seen.includes(c)):P);if(q.test)q.test.seen.push(q.card);q.state='ask';q.opts=null}
- const c=q.card,fw=!q.dir,ask=fw?c.f:c.b,ans=fw?c.b:c.f;let body;
+ const c=q.card,fw=!q.dir,ask=fw?c.f:c.b,ans=fw?c.b:c.f;let body;if(q.state!='res')hintFor=null;
  if(q.state=='ask'){
   if(q.mode=='type')body=`<input id="ans" class="in" autocomplete="off" autocapitalize="none" autocorrect="off" placeholder="Antwort …" onkeydown="if(event.key=='Enter')check()"><button class="b" onclick="check()">Prüfen</button>${(window.SpeechRecognition||window.webkitSpeechRecognition)?'<button class="b alt" onclick="dict()">Sprechen</button>':''}`;
   else if(q.mode=='mc'){q.opts=q.opts||shuf([ans,...shuf(all.filter(x=>x!==c).map(x=>fw?x.b:x.f).filter((v,i,A)=>v!=ans&&A.indexOf(v)==i)).slice(0,3)]);body=q.opts.map((o,i)=>`<button class="opt" onclick="choose(${i})">${esc(o)}</button>`).join('')}
   else body=`<button class="b" onclick="quiz.state='flip';render()">Antwort zeigen</button>`;
  }else if(q.state=='flip')body=`<div class="big sm">${esc(ans)}</div><button class="b" onclick="grade(true)">Wusste ich ✓</button><button class="b alt" onclick="grade(false)">Nochmal ✗</button>`;
  else if(q.state=='wait')body='<p class="mu" style="text-align:center">Claude prüft deine Antwort …</p>';
- else body=`<div class="res ${q.right?'ok':'bad'}">${q.right?'✓ Richtig!':'✗ Nicht ganz'}</div>${q.hint?`<p class="mu" style="text-align:center">${esc(q.hint)}</p>`:''}<div class="big sm">${esc(ans)}</div>${q.right?'':`<button class="b alt" onclick="override()">Doch richtig</button>`}<button class="b alt" onclick="mnemo()">💡 Eselsbrücke</button><div id="mn" class="mu">${esc(q.card.mn||'')}</div><button class="b" onclick="nextQ()">Weiter</button>`;
+ else{if(!q.right&&!c.pic&&!hp.has(c)&&!hintErr.has(c))loadHint(c);body=`<div class="res ${q.right?'ok':'bad'}">${q.right?'✓ Richtig!':'✗ Nicht ganz'}</div>${q.hint?`<p class="mu" style="text-align:center">${esc(q.hint)}</p>`:''}<div class="big sm">${esc(ans)}</div>${q.right?'':`<button class="b alt" onclick="override()">Doch richtig</button>`}<button class="b alt" onclick="showHint()">🖼️ Hinweisbild</button><div id="mn">${hintFor===c?hintHtml(c):''}</div><button class="b" onclick="nextQ()">Weiter</button>`}
  $('#main').innerHTML=top+`<div class="card"><div class="row" style="border:0"><span class="mu">${q.test?`Test ${q.test.n+1}/${q.test.total}`:''}</span><span class="mu" style="text-align:right">✓ ${q.ok} · ✗ ${q.no} ${s.en?`<button class="x" onclick="speak(quiz.card.f)">Anhören</button>`:''}</span></div><div class="big">${esc(ask)}</div>${body}</div>`;
  if(q.state=='ask'&&q.mode=='type')$('#ans').focus();
 }
@@ -383,8 +385,21 @@ let ex=null,game=null,busy='',gaps=null;
 const gear=()=>`<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" style="display:block"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="4.71 4.71"/><circle cx="16" cy="16" r="10.5" fill="currentColor"/>${K?`<text x="16" y="21.5" text-anchor="middle" font-size="15" font-weight="700" font-family="inherit" style="fill:var(--sf)">${esc([...K.name][0].toUpperCase())}</text>`:'<circle cx="16" cy="16" r="4" style="fill:var(--sf)"/>'}</svg>`;
 const lstreak=()=>{let n=0,d=new Date();if(!S.stats[dk(d)])d.setDate(d.getDate()-1);while(S.stats[dk(d)]){n++;d.setDate(d.getDate()-1)}return n};
 function setExam(d){const s=cur();s.exam=d||undefined;if(d){const n=Math.max(1,Math.ceil((new Date(d)-new Date(today()))/864e5)),o=s.cards.filter(c=>(c.k||0)<3).length;S.goal=Math.max(5,Math.ceil(o/n))}save();render()}
-async function mnemo(){const q=quiz,c=q.card,e=$('#mn');e.textContent='Gemini überlegt …';
- try{const r=await ai(`Schreibe eine kurze, einprägsame Eselsbrücke auf Deutsch (max. 2 Sätze), mit der man sich merkt: „${c.f}“ = „${c.b}“. Fach: ${S.subs[S.cur].n}. Antworte nur mit JSON: {"tipp":""}`,null,1,null,true);c.mn=String(r.tipp||'');save();e.textContent=c.mn}catch(x){e.textContent=err(x)}}
+const hp=new Map(),hintErr=new Map();let hintFor=null;
+const cleanSvg=t=>{t=String(t||'').trim();const a=t.indexOf('<svg'),b=t.lastIndexOf('</svg>');if(a<0||b<0)return '';t=t.slice(a,b+6);if(t.length>4000)return '';t=t.replace(/<(script|foreignObject|image|style|iframe|use)[\s\S]*?(<\/\1>|\/>)/gi,'').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,'').replace(/(xlink:)?href\s*=\s*("[^"]*"|'[^']*')/gi,'');if(!/xmlns=/.test(t))t=t.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');return t};
+function hintHtml(c){const p=c.pic;
+ if(!p)return hp.has(c)?'<p class="mu" style="text-align:center">Bild wird gezeichnet …</p>':`<p class="mu" style="text-align:center">${esc(hintErr.get(c)||'')}</p>`;
+ const em=p.e?`<div class="pe"${p.svg?' style="display:none"':''}>${esc(p.e)}</div>`:'';
+ const im=p.svg?`<img class="pi" alt="Hinweisbild" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(p.svg)}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block'">`:'';
+ return `<div class="pic">${im}${em}</div>${p.t?`<p style="text-align:center">${esc(p.t)}</p>`:''}`}
+function paintHint(c){const e=$('#mn');if(e&&hintFor===c&&quiz.card===c)e.innerHTML=hintHtml(c)}
+function loadHint(c){
+ if(c.pic||hp.has(c))return;hintErr.delete(c);
+ const p=ai(`Merkhilfe als Bild für eine Lernkarte: „${c.f}“ = „${c.b}“ (Fach: ${S.subs[S.cur].n}). Erfinde ein einfaches, witziges Merkbild, das beides bildlich verbindet. Antworte nur mit JSON: {"e":"1 bis 3 passende Emojis","t":"Merksatz auf Deutsch, max. 12 Wörter","svg":"<svg viewBox='0 0 120 120'>…</svg>"}. SVG-Regeln: nur einfache Formen (circle, rect, ellipse, path, line, polygon), höchstens 15 Elemente, bunte Füllfarben, nur einfache Anführungszeichen ('), kein Text, keine Skripte, unter 1200 Zeichen.`,null,1,null,true,2000)
+ .then(r=>{const svg=cleanSvg(r.svg),e=String(r.e||'').slice(0,12),t=String(r.t||r.tipp||'').slice(0,160);if(!svg&&!e)throw{message:'Kein Bild erhalten. Nochmal versuchen.'};c.pic={svg,e,t};save()})
+ .catch(x=>{hintErr.set(c,err(x))}).finally(()=>{hp.delete(c);paintHint(c)});
+ hp.set(c,p)}
+function showHint(){const c=quiz.card;hintFor=c;hintErr.delete(c);loadHint(c);$('#mn').innerHTML=hintHtml(c)}
 async function makeGaps(){const s=cur();if(!s.cards.length)return;busy='Gemini schreibt Lückensätze …';render();
  try{const cs=shuf(s.cards.slice()).slice(0,8);const r=await ai(`Karten (Vorderseite = Rückseite): ${cs.map(c=>c.f+' = '+c.b).join('; ')}. Schreibe zu jeder Karte einen kurzen Satz in der Sprache der Vorderseite (Fach ${s.n}), der den Begriff der Vorderseite enthält. Ersetze genau diesen Begriff im Satz durch ___ . Antworte nur mit JSON-Array: [{"satz":"","l":"ersetzter Begriff","h":"Hinweis auf Deutsch"}]`,null,1,null,true);
   gaps={s,q:r.filter(x=>x&&x.satz&&x.l),a:[],res:null}}catch(e){gaps=null;alert(err(e))}busy='';render()}
